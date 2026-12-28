@@ -1,44 +1,826 @@
-HTML
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en" class="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>मेरी पहली वेबसाइट</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KeyPulse — Typing Practice & Speed Test</title>
+
+  <!-- Google Fonts: Inter for UI, JetBrains Mono for Typing Arena -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            bg: '#0d0d0f',
+            card: '#16161a',
+            cardHover: '#1e1e24',
+            borderSubtle: '#26262e',
+            accentGreen: '#4ade80',
+            accentRed: '#f87171',
+          },
+        },
+      },
+    };
+  </script>
+
   <style>
-    body {
-      background-color: #111111;
-      color: #ffffff;
-      font-family: Arial, sans-serif;
-      text-align: center;
-      padding: 60px 20px;
+    /* Custom scrollbar for typing area */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
     }
-    .card {
-      background-color: #1e1e1e;
-      max-width: 500px;
-      margin: auto;
-      padding: 30px;
-      border-radius: 12px;
-      border: 1px solid #333;
+    ::-webkit-scrollbar-track {
+      background: #0d0d0f;
     }
-    h1 { color: #4ade80; }
-    .btn {
-      display: inline-block;
-      margin-top: 20px;
-      padding: 10px 20px;
+    ::-webkit-scrollbar-thumb {
+      background: #26262e;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3a3a46;
+    }
+
+    /* Smooth Caret Animation */
+    #caret {
+      position: absolute;
+      width: 2.5px;
       background-color: #4ade80;
-      color: #111;
-      text-decoration: none;
-      border-radius: 6px;
-      font-weight: bold;
+      border-radius: 2px;
+      pointer-events: none;
+      transition: transform 0.08s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.08s ease;
+      box-shadow: 0 0 8px rgba(74, 222, 128, 0.6);
+      z-index: 10;
+    }
+
+    .caret-blink {
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.15; }
+    }
+
+    /* Character states */
+    .char {
+      position: relative;
+      transition: color 0.06s ease, background-color 0.06s ease;
+      border-radius: 3px;
+    }
+    .char-untyped {
+      color: #6b7280; /* muted gray */
+    }
+    .char-correct {
+      color: #4ade80; /* vibrant green */
+    }
+    .char-incorrect {
+      color: #f87171; /* vibrant red */
+      background-color: rgba(248, 113, 113, 0.16);
+    }
+
+    /* Subtle key-press pulse on typing card */
+    .card-active-glow {
+      box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.25), 0 12px 32px -8px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Prevent text selection inside typing box */
+    .no-select {
+      user-select: none;
+      -webkit-user-select: none;
     }
   </style>
 </head>
-<body>
-  <div class="card">
-    <h1>नमस्ते दुनिया! 👋</h1>
-    <p>यह मेरी पहली लाइव वेबसाइट है, जिसे मैंने HTML और GitHub Pages से बनाया है।</p>
-    <a class="btn" href="https://github.com">मेरा GitHub देखें</a>
-  </div>
+<body class="bg-bg text-gray-100 font-sans min-h-screen flex flex-col justify-between antialiased selection:bg-accentGreen/20 selection:text-accentGreen">
+
+  <!-- Top Navigation / Header -->
+  <header class="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-4 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-accentGreen/10 border border-accentGreen/30 flex items-center justify-center text-accentGreen">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-xl font-bold tracking-tight text-white leading-none">KeyPulse</h1>
+        <p class="text-xs text-gray-400 mt-1">Typing Practice & Speed Test</p>
+      </div>
+    </div>
+
+    <!-- Best WPM Badge -->
+    <div class="flex items-center gap-2 bg-card border border-borderSubtle px-3.5 py-2 rounded-xl">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-400" viewBox="0 0 20 20" fill="currentColor">
+        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+      </svg>
+      <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Best WPM:</span>
+      <span id="header-best-wpm" class="text-sm font-mono font-semibold text-white">0</span>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 flex-1 flex flex-col justify-center gap-5">
+
+    <!-- Mode & Configuration Bar -->
+    <section class="bg-card border border-borderSubtle rounded-2xl p-2 sm:p-2.5 flex flex-col md:flex-row items-center justify-between gap-3">
+      <!-- Mode Selector -->
+      <div class="flex items-center bg-bg p-1 rounded-xl w-full md:w-auto">
+        <button id="btn-mode-test" onclick="setMode('test')" class="flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all duration-150 bg-cardHover text-accentGreen shadow-sm">
+          Timed Test
+        </button>
+        <button id="btn-mode-practice" onclick="setMode('practice')" class="flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all duration-150 text-gray-400 hover:text-gray-200">
+          Practice Mode
+        </button>
+      </div>
+
+      <!-- Divider -->
+      <div class="hidden md:block h-6 w-px bg-borderSubtle"></div>
+
+      <!-- Sub-options: Timed Durations -->
+      <div id="options-test" class="flex items-center gap-1.5 w-full md:w-auto justify-center md:justify-end">
+        <span class="text-xs text-gray-500 mr-1 hidden sm:inline">Duration:</span>
+        <button data-duration="15" onclick="setDuration(15)" class="duration-btn px-3.5 py-1.5 rounded-lg text-sm font-mono font-medium transition-all text-gray-400 hover:text-white hover:bg-cardHover">15s</button>
+        <button data-duration="30" onclick="setDuration(30)" class="duration-btn px-3.5 py-1.5 rounded-lg text-sm font-mono font-medium transition-all bg-accentGreen/15 text-accentGreen border border-accentGreen/30">30s</button>
+        <button data-duration="60" onclick="setDuration(60)" class="duration-btn px-3.5 py-1.5 rounded-lg text-sm font-mono font-medium transition-all text-gray-400 hover:text-white hover:bg-cardHover">60s</button>
+      </div>
+
+      <!-- Sub-options: Practice Categories -->
+      <div id="options-practice" class="hidden flex-wrap items-center gap-1.5 w-full md:w-auto justify-center md:justify-end">
+        <span class="text-xs text-gray-500 mr-1 hidden sm:inline">Category:</span>
+        <button data-category="words" onclick="setCategory('words')" class="category-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-all bg-accentGreen/15 text-accentGreen border border-accentGreen/30">Common Words</button>
+        <button data-category="quotes" onclick="setCategory('quotes')" class="category-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-all text-gray-400 hover:text-white hover:bg-cardHover">Quotes</button>
+        <button data-category="code" onclick="setCategory('code')" class="category-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-all text-gray-400 hover:text-white hover:bg-cardHover">Code Snippets</button>
+      </div>
+    </section>
+
+    <!-- Live Stats Bar -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-card border border-borderSubtle rounded-2xl px-4 py-3.5 flex flex-col">
+        <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">WPM</span>
+        <span id="stat-wpm" class="text-2xl sm:text-3xl font-mono font-bold text-white mt-1">0</span>
+      </div>
+      <div class="bg-card border border-borderSubtle rounded-2xl px-4 py-3.5 flex flex-col">
+        <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Accuracy</span>
+        <span id="stat-accuracy" class="text-2xl sm:text-3xl font-mono font-bold text-accentGreen mt-1">100%</span>
+      </div>
+      <div class="bg-card border border-borderSubtle rounded-2xl px-4 py-3.5 flex flex-col">
+        <span id="stat-time-label" class="text-xs font-medium text-gray-400 uppercase tracking-wider">Time Left</span>
+        <span id="stat-time" class="text-2xl sm:text-3xl font-mono font-bold text-white mt-1">30s</span>
+      </div>
+      <div class="bg-card border border-borderSubtle rounded-2xl px-4 py-3.5 flex flex-col">
+        <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Errors</span>
+        <span id="stat-errors" class="text-2xl sm:text-3xl font-mono font-bold text-accentRed mt-1">0</span>
+      </div>
+    </section>
+
+    <!-- Typing Arena Card -->
+    <section id="typing-arena" class="relative bg-card border border-borderSubtle rounded-2xl overflow-hidden transition-shadow duration-200">
+      <!-- Top Progress Bar -->
+      <div class="w-full h-1 bg-bg">
+        <div id="progress-bar" class="h-full bg-accentGreen transition-all duration-150 ease-out" style="width: 0%;"></div>
+      </div>
+
+      <!-- Hidden Input for seamless desktop & mobile typing -->
+      <input
+        id="hidden-input"
+        type="text"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+        aria-label="Typing input"
+        class="opacity-0 absolute pointer-events-none -z-10"
+      />
+
+      <!-- Click-to-Focus Overlay (shown when blurred) -->
+      <div id="focus-overlay" onclick="focusInput()" class="hidden absolute inset-0 z-20 bg-card/80 backdrop-blur-[2px] flex items-center justify-center cursor-pointer transition-opacity">
+        <div class="flex items-center gap-2.5 bg-bg border border-borderSubtle px-5 py-3 rounded-xl shadow-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-accentGreen" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
+          </svg>
+          <span class="text-sm font-medium text-gray-200">Click here or press any key to focus</span>
+        </div>
+      </div>
+
+      <!-- Text Container -->
+      <div
+        id="text-scroll-container"
+        onclick="focusInput()"
+        class="relative p-6 sm:p-8 min-h-[190px] max-h-[260px] overflow-y-auto cursor-text no-select"
+      >
+        <!-- Smooth Caret -->
+        <div id="caret" class="caret-blink"></div>
+        <!-- Rendered Characters -->
+        <div id="text-display" class="font-mono text-xl sm:text-2xl leading-relaxed tracking-wide break-words whitespace-pre-wrap"></div>
+      </div>
+
+      <!-- Bottom Action Bar inside Arena -->
+      <div class="px-6 py-3.5 bg-bg/50 border-t border-borderSubtle flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs text-gray-500">
+          <kbd class="px-2 py-0.5 bg-card border border-borderSubtle rounded text-gray-300 font-mono">Esc</kbd>
+          <span>to restart</span>
+          <span class="mx-1 text-gray-700">•</span>
+          <span>Start typing to begin</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="btn-restart"
+            onclick="resetTest(false)"
+            class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-card hover:bg-cardHover border border-borderSubtle text-sm font-medium text-gray-200 hover:text-white transition-all active:scale-95"
+            title="Restart current text (Esc)"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Restart</span>
+          </button>
+
+          <button
+            id="btn-new-text"
+            onclick="resetTest(true)"
+            class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-accentGreen/10 hover:bg-accentGreen/20 border border-accentGreen/30 text-sm font-medium text-accentGreen transition-all active:scale-95"
+            title="Load new text"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+            </svg>
+            <span>New Text</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Summary Card (Hidden until completion) -->
+    <section id="results-card" class="hidden bg-card border border-borderSubtle rounded-2xl p-6 sm:p-8 shadow-2xl">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-borderSubtle">
+        <div>
+          <div class="flex items-center gap-3">
+            <h2 class="text-2xl font-bold text-white">Session Complete</h2>
+            <span id="new-best-badge" class="hidden px-2.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-semibold uppercase tracking-wider">
+              New Best WPM!
+            </span>
+          </div>
+          <p id="results-subtitle" class="text-sm text-gray-400 mt-1">30s Timed Test</p>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button
+            onclick="resetTest(false)"
+            class="px-4 py-2.5 rounded-xl bg-cardHover hover:bg-borderSubtle border border-borderSubtle text-sm font-medium text-gray-200 transition-all active:scale-95"
+          >
+            Retry Same Text
+          </button>
+          <button
+            id="btn-results-next"
+            onclick="resetTest(true)"
+            class="px-5 py-2.5 rounded-xl bg-accentGreen hover:bg-emerald-400 text-bg text-sm font-semibold transition-all active:scale-95 shadow-lg shadow-accentGreen/20"
+          >
+            New Test
+          </button>
+        </div>
+      </div>
+
+      <!-- Primary Metrics Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6">
+        <div class="bg-bg border border-borderSubtle rounded-xl p-4">
+          <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Speed</span>
+          <div class="flex items-baseline gap-1.5 mt-1">
+            <span id="res-wpm" class="text-3xl sm:text-4xl font-mono font-bold text-accentGreen">0</span>
+            <span class="text-xs font-mono text-gray-500">WPM</span>
+          </div>
+        </div>
+
+        <div class="bg-bg border border-borderSubtle rounded-xl p-4">
+          <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Accuracy</span>
+          <div class="flex items-baseline gap-1.5 mt-1">
+            <span id="res-accuracy" class="text-3xl sm:text-4xl font-mono font-bold text-white">100%</span>
+          </div>
+        </div>
+
+        <div class="bg-bg border border-borderSubtle rounded-xl p-4">
+          <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Characters</span>
+          <div class="flex items-baseline gap-1.5 mt-1 font-mono text-xl sm:text-2xl font-bold">
+            <span id="res-correct" class="text-accentGreen" title="Correct">0</span>
+            <span class="text-gray-600">/</span>
+            <span id="res-incorrect" class="text-accentRed" title="Incorrect">0</span>
+          </div>
+          <span class="text-[11px] text-gray-500">correct / errors</span>
+        </div>
+
+        <div class="bg-bg border border-borderSubtle rounded-xl p-4">
+          <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Best WPM</span>
+          <div class="flex items-baseline gap-1.5 mt-1">
+            <span id="res-best-wpm" class="text-3xl sm:text-4xl font-mono font-bold text-amber-400">0</span>
+            <span class="text-xs font-mono text-gray-500">WPM</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-5 text-center text-xs text-gray-600">
+    Built for distraction-free typing practice. Press <span class="text-gray-400 font-mono">Esc</span> anytime to reset.
+  </footer>
+
+  <!-- Application Logic -->
+  <script>
+    // =========================================================================
+    // 1. CONTENT BANKS (Words, Quotes, Code Snippets)
+    // =========================================================================
+    const COMMON_WORDS = [
+      "the", "be", "to", "of", "and", "a", "in", "that", "have", "it", "for", "not", "on", "with",
+      "he", "as", "you", "do", "at", "this", "but", "his", "by", "from", "they", "we", "say", "her",
+      "she", "or", "an", "will", "my", "one", "all", "would", "there", "their", "what", "so", "up",
+      "out", "if", "about", "who", "get", "which", "go", "me", "when", "make", "can", "like", "time",
+      "no", "just", "him", "know", "take", "people", "into", "year", "your", "good", "some", "could",
+      "them", "see", "other", "than", "then", "now", "look", "only", "come", "its", "over", "think",
+      "also", "back", "after", "use", "two", "how", "our", "work", "first", "well", "way", "even",
+      "new", "want", "because", "any", "these", "give", "day", "most", "us", "system", "program",
+      "focus", "speed", "build", "create", "design", "simple", "clean", "fast", "learn", "write",
+      "keyboard", "screen", "window", "light", "energy", "future", "mind", "skill", "practice", "flow"
+    ];
+
+    const MOTIVATIONAL_QUOTES = [
+      "The secret of getting ahead is getting started. Break your complex overwhelming tasks into small manageable tasks, and then start on the first one.",
+      "Success is not final, failure is not fatal: it is the courage to continue that counts. Keep moving forward one keystroke at a time.",
+      "Quality is not an act, it is a habit. What you do every single day matters far more than what you do once in a while.",
+      "Simplicity is the ultimate sophistication. Focus on removing the unnecessary until only what truly matters remains.",
+      "Do not wait for the perfect moment. Take the moment you have right now and make it remarkable through consistent effort.",
+      "Every expert was once a beginner who refused to give up. Precision builds speed, and patience builds mastery."
+    ];
+
+    const CODE_SNIPPETS = [
+      "const fetchData = async (url) => { const res = await fetch(url); if (!res.ok) throw new Error('Failed'); return res.json(); };",
+      "function debounce(fn, delay = 300) { let timer; return (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), delay); }; }",
+      "const numbers = [1, 2, 3, 4, 5]; const doubled = numbers.filter(n => n % 2 === 0).map(n => n * 2); console.log(doubled);",
+      "def binary_search(arr, target): low, high = 0, len(arr) - 1; return (low + high) // 2 if target in arr else -1",
+      "document.querySelectorAll('.btn').forEach(btn => btn.addEventListener('click', (e) => e.target.classList.toggle('active')));"
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      mode: 'test',          // 'test' | 'practice'
+      duration: 30,          // 15 | 30 | 60
+      category: 'words',     // 'words' | 'quotes' | 'code'
+      text: '',
+      charIndex: 0,
+      totalTyped: 0,
+      totalErrors: 0,
+      correctChars: 0,
+      isRunning: false,
+      isFinished: false,
+      timeLeft: 30,
+      timeElapsed: 0,
+      timerId: null,
+      bestWpm: 0,
+    };
+
+    // =========================================================================
+    // 3. DOM ELEMENTS
+    // =========================================================================
+    const el = {
+      headerBestWpm: document.getElementById('header-best-wpm'),
+      btnModeTest: document.getElementById('btn-mode-test'),
+      btnModePractice: document.getElementById('btn-mode-practice'),
+      optionsTest: document.getElementById('options-test'),
+      optionsPractice: document.getElementById('options-practice'),
+      statWpm: document.getElementById('stat-wpm'),
+      statAccuracy: document.getElementById('stat-accuracy'),
+      statTimeLabel: document.getElementById('stat-time-label'),
+      statTime: document.getElementById('stat-time'),
+      statErrors: document.getElementById('stat-errors'),
+      typingArena: document.getElementById('typing-arena'),
+      progressBar: document.getElementById('progress-bar'),
+      hiddenInput: document.getElementById('hidden-input'),
+      focusOverlay: document.getElementById('focus-overlay'),
+      textScrollContainer: document.getElementById('text-scroll-container'),
+      textDisplay: document.getElementById('text-display'),
+      caret: document.getElementById('caret'),
+      resultsCard: document.getElementById('results-card'),
+      newBestBadge: document.getElementById('new-best-badge'),
+      resultsSubtitle: document.getElementById('results-subtitle'),
+      resWpm: document.getElementById('res-wpm'),
+      resAccuracy: document.getElementById('res-accuracy'),
+      resCorrect: document.getElementById('res-correct'),
+      resIncorrect: document.getElementById('res-incorrect'),
+      resBestWpm: document.getElementById('res-best-wpm'),
+    };
+
+    // =========================================================================
+    // 4. INITIALIZATION & STORAGE
+    // =========================================================================
+    function loadBestWpm() {
+      try {
+        const saved = localStorage.getItem('keypulse_best_wpm');
+        state.bestWpm = saved ? parseInt(saved, 10) || 0 : 0;
+      } catch (err) {
+        state.bestWpm = 0;
+      }
+      el.headerBestWpm.textContent = state.bestWpm;
+    }
+
+    function saveBestWpm(wpm) {
+      if (wpm > state.bestWpm) {
+        state.bestWpm = wpm;
+        el.headerBestWpm.textContent = state.bestWpm;
+        try {
+          localStorage.setItem('keypulse_best_wpm', String(wpm));
+        } catch (err) {
+          // Ignore storage quota / privacy mode errors
+        }
+        return true;
+      }
+      return false;
+    }
+
+    // =========================================================================
+    // 5. TEXT GENERATION & RENDERING
+    // =========================================================================
+    function generateWords(count = 45) {
+      const words = [];
+      for (let i = 0; i < count; i++) {
+        const rand = COMMON_WORDS[Math.floor(Math.random() * COMMON_WORDS.length)];
+        words.push(rand);
+      }
+      return words.join(' ');
+    }
+
+    function generateText() {
+      if (state.mode === 'test') {
+        // Generate enough words for the selected duration
+        const wordCount = state.duration === 15 ? 40 : state.duration === 30 ? 75 : 130;
+        return generateWords(wordCount);
+      } else {
+        if (state.category === 'words') {
+          return generateWords(30);
+        } else if (state.category === 'quotes') {
+          return MOTIVATIONAL_QUOTES[Math.floor(Math.random() * MOTIVATIONAL_QUOTES.length)];
+        } else {
+          return CODE_SNIPPETS[Math.floor(Math.random() * CODE_SNIPPETS.length)];
+        }
+      }
+    }
+
+    function renderText() {
+      el.textDisplay.innerHTML = '';
+      const fragment = document.createDocumentFragment();
+
+      for (let i = 0; i < state.text.length; i++) {
+        const span = document.createElement('span');
+        span.className = 'char char-untyped';
+        span.textContent = state.text[i];
+        fragment.appendChild(span);
+      }
+
+      el.textDisplay.appendChild(fragment);
+      el.textScrollContainer.scrollTop = 0;
+      updateCaretPosition();
+    }
+
+    function updateCaretPosition() {
+      const chars = el.textDisplay.children;
+      if (!chars.length) return;
+
+      const targetIndex = Math.min(state.charIndex, chars.length - 1);
+      const targetChar = chars[targetIndex];
+
+      if (!targetChar) return;
+
+      const isAtEnd = state.charIndex >= chars.length;
+      const left = isAtEnd ? targetChar.offsetLeft + targetChar.offsetWidth : targetChar.offsetLeft;
+      const top = targetChar.offsetTop;
+      const height = targetChar.offsetHeight;
+
+      el.caret.style.transform = `translate(${left}px, ${top + 2}px)`;
+      el.caret.style.height = `${height - 4}px`;
+
+      // Smoothly auto-scroll container if caret moves near bottom
+      const container = el.textScrollContainer;
+      const caretBottom = top + height;
+      const visibleBottom = container.scrollTop + container.clientHeight;
+
+      if (caretBottom > visibleBottom - 40) {
+        container.scrollTo({
+          top: top - 40,
+          behavior: 'smooth'
+        });
+      } else if (top < container.scrollTop) {
+        container.scrollTo({
+          top: Math.max(0, top - 20),
+          behavior: 'smooth'
+        });
+      }
+    }
+
+    // =========================================================================
+    // 6. MODE & SETTINGS CONTROLS
+    // =========================================================================
+    function setMode(mode) {
+      state.mode = mode;
+
+      if (mode === 'test') {
+        el.btnModeTest.className = 'flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all duration-150 bg-cardHover text-accentGreen shadow-sm';
+        el.btnModePractice.className = 'flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all duration-150 text-gray-400 hover:text-gray-200';
+        el.optionsTest.classList.remove('hidden');
+        el.optionsTest.classList.add('flex');
+        el.optionsPractice.classList.add('hidden');
+        el.optionsPractice.classList.remove('flex');
+        el.statTimeLabel.textContent = 'Time Left';
+      } else {
+        el.btnModePractice.className = 'flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all duration-150 bg-cardHover text-accentGreen shadow-sm';
+        el.btnModeTest.className = 'flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all duration-150 text-gray-400 hover:text-gray-200';
+        el.optionsPractice.classList.remove('hidden');
+        el.optionsPractice.classList.add('flex');
+        el.optionsTest.classList.add('hidden');
+        el.optionsTest.classList.remove('flex');
+        el.statTimeLabel.textContent = 'Elapsed';
+      }
+
+      resetTest(true);
+    }
+
+    function setDuration(seconds) {
+      state.duration = seconds;
+      document.querySelectorAll('.duration-btn').forEach(btn => {
+        const isActive = parseInt(btn.dataset.duration, 10) === seconds;
+        btn.className = isActive
+          ? 'duration-btn px-3.5 py-1.5 rounded-lg text-sm font-mono font-medium transition-all bg-accentGreen/15 text-accentGreen border border-accentGreen/30'
+          : 'duration-btn px-3.5 py-1.5 rounded-lg text-sm font-mono font-medium transition-all text-gray-400 hover:text-white hover:bg-cardHover';
+      });
+      resetTest(true);
+    }
+
+    function setCategory(category) {
+      state.category = category;
+      document.querySelectorAll('.category-btn').forEach(btn => {
+        const isActive = btn.dataset.category === category;
+        btn.className = isActive
+          ? 'category-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-all bg-accentGreen/15 text-accentGreen border border-accentGreen/30'
+          : 'category-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-all text-gray-400 hover:text-white hover:bg-cardHover';
+      });
+      resetTest(true);
+    }
+
+    // =========================================================================
+    // 7. TIMER & LIVE STATS LOGIC
+    // =========================================================================
+    function startTimer() {
+      if (state.isRunning) return;
+      state.isRunning = true;
+      el.caret.classList.remove('caret-blink');
+
+      state.timerId = setInterval(() => {
+        state.timeElapsed += 1;
+
+        if (state.mode === 'test') {
+          state.timeLeft -= 1;
+          el.statTime.textContent = `${state.timeLeft}s`;
+          const pct = ((state.duration - state.timeLeft) / state.duration) * 100;
+          el.progressBar.style.width = `${Math.min(100, pct)}%`;
+
+          if (state.timeLeft <= 0) {
+            finishSession();
+            return;
+          }
+        } else {
+          el.statTime.textContent = `${state.timeElapsed}s`;
+        }
+
+        updateLiveStats();
+      }, 1000);
+    }
+
+    function calculateWpm() {
+      const minutes = state.timeElapsed / 60;
+      if (minutes <= 0) return 0;
+      // Standard WPM: (correct characters / 5) / minutes
+      return Math.max(0, Math.round((state.correctChars / 5) / minutes));
+    }
+
+    function calculateAccuracy() {
+      if (state.totalTyped === 0) return 100;
+      const acc = ((state.totalTyped - state.totalErrors) / state.totalTyped) * 100;
+      return Math.max(0, Math.min(100, Math.round(acc)));
+    }
+
+    function updateLiveStats() {
+      el.statWpm.textContent = calculateWpm();
+      el.statAccuracy.textContent = `${calculateAccuracy()}%`;
+      el.statErrors.textContent = state.totalErrors;
+
+      if (state.mode === 'practice' && state.text.length > 0) {
+        const pct = (state.charIndex / state.text.length) * 100;
+        el.progressBar.style.width = `${Math.min(100, pct)}%`;
+      }
+    }
+
+    // =========================================================================
+    // 8. TYPING HANDLER
+    // =========================================================================
+    function handleKeydown(e) {
+      // Global Escape shortcut to restart immediately
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        resetTest(false);
+        return;
+      }
+
+      if (state.isFinished) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          resetTest(true);
+        }
+        return;
+      }
+
+      // Ignore modifier combinations (Ctrl+C, Cmd+R, etc.)
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      // Focus input if user starts typing while blurred
+      if (document.activeElement !== el.hiddenInput) {
+        focusInput();
+      }
+
+      // Prevent Space from scrolling page
+      if (e.key === ' ') {
+        e.preventDefault();
+      }
+
+      // Handle Backspace
+      if (e.key === 'Backspace') {
+        e.preventDefault();
+        if (state.charIndex > 0) {
+          state.charIndex -= 1;
+          const prevCharEl = el.textDisplay.children[state.charIndex];
+          if (prevCharEl.classList.contains('char-correct')) {
+            state.correctChars = Math.max(0, state.correctChars - 1);
+          }
+          prevCharEl.className = 'char char-untyped';
+          updateCaretPosition();
+          updateLiveStats();
+        }
+        return;
+      }
+
+      // Only process single printable characters
+      if (e.key.length !== 1) return;
+      e.preventDefault();
+
+      // Auto-start timer on first keystroke
+      if (!state.isRunning) {
+        startTimer();
+      }
+
+      const chars = el.textDisplay.children;
+      if (state.charIndex >= chars.length) return;
+
+      const expectedChar = state.text[state.charIndex];
+      const currentCharEl = chars[state.charIndex];
+
+      state.totalTyped += 1;
+
+      if (e.key === expectedChar) {
+        currentCharEl.className = 'char char-correct';
+        state.correctChars += 1;
+      } else {
+        currentCharEl.className = 'char char-incorrect';
+        state.totalErrors += 1;
+      }
+
+      state.charIndex += 1;
+      updateCaretPosition();
+      updateLiveStats();
+
+      // Check if user reached the end of the passage
+      if (state.charIndex >= state.text.length) {
+        finishSession();
+      }
+    }
+
+    // =========================================================================
+    // 9. FINISH & RESET FLOW
+    // =========================================================================
+    function finishSession() {
+      clearInterval(state.timerId);
+      state.isRunning = false;
+      state.isFinished = true;
+
+      // Ensure at least 1 second elapsed for WPM math if finished super fast
+      if (state.timeElapsed === 0) state.timeElapsed = 1;
+
+      const finalWpm = calculateWpm();
+      const finalAcc = calculateAccuracy();
+      const isNewBest = saveBestWpm(finalWpm);
+
+      // Update live stats one last time
+      el.statWpm.textContent = finalWpm;
+      el.statAccuracy.textContent = `${finalAcc}%`;
+      el.statErrors.textContent = state.totalErrors;
+      el.progressBar.style.width = '100%';
+
+      // Populate Results Card
+      el.resWpm.textContent = finalWpm;
+      el.resAccuracy.textContent = `${finalAcc}%`;
+      el.resCorrect.textContent = state.correctChars;
+      el.resIncorrect.textContent = state.totalErrors;
+      el.resBestWpm.textContent = state.bestWpm;
+
+      if (isNewBest && finalWpm > 0) {
+        el.newBestBadge.classList.remove('hidden');
+      } else {
+        el.newBestBadge.classList.add('hidden');
+      }
+
+      if (state.mode === 'test') {
+        el.resultsSubtitle.textContent = `${state.duration}s Timed Test`;
+      } else {
+        const catNames = { words: 'Common Words', quotes: 'Motivational Quotes', code: 'Code Snippets' };
+        el.resultsSubtitle.textContent = `Practice Mode • ${catNames[state.category]} (${state.timeElapsed}s)`;
+      }
+
+      // Swap Arena for Results Card
+      el.typingArena.classList.add('hidden');
+      el.resultsCard.classList.remove('hidden');
+    }
+
+    function resetTest(generateNew = true) {
+      clearInterval(state.timerId);
+      state.isRunning = false;
+      state.isFinished = false;
+      state.charIndex = 0;
+      state.totalTyped = 0;
+      state.totalErrors = 0;
+      state.correctChars = 0;
+      state.timeElapsed = 0;
+      state.timeLeft = state.duration;
+
+      if (generateNew || !state.text) {
+        state.text = generateText();
+      }
+
+      // Reset UI
+      el.resultsCard.classList.add('hidden');
+      el.typingArena.classList.remove('hidden');
+      el.progressBar.style.width = '0%';
+      el.statWpm.textContent = '0';
+      el.statAccuracy.textContent = '100%';
+      el.statErrors.textContent = '0';
+      el.statTime.textContent = state.mode === 'test' ? `${state.duration}s` : '0s';
+      el.caret.classList.add('caret-blink');
+
+      renderText();
+      focusInput();
+    }
+
+    // =========================================================================
+    // 10. FOCUS MANAGEMENT & EVENTS
+    // =========================================================================
+    function focusInput() {
+      if (state.isFinished) return;
+      el.hiddenInput.focus({ preventScroll: true });
+      el.focusOverlay.classList.add('hidden');
+      el.typingArena.classList.add('card-active-glow');
+    }
+
+    el.hiddenInput.addEventListener('blur', () => {
+      if (!state.isFinished) {
+        el.focusOverlay.classList.remove('hidden');
+        el.typingArena.classList.remove('card-active-glow');
+      }
+    });
+
+    el.hiddenInput.addEventListener('focus', () => {
+      el.focusOverlay.classList.add('hidden');
+      el.typingArena.classList.add('card-active-glow');
+    });
+
+    // Global keydown listener for smooth desktop experience
+    window.addEventListener('keydown', handleKeydown);
+
+    // Reposition caret cleanly on window resize
+    window.addEventListener('resize', () => {
+      if (!state.isFinished) updateCaretPosition();
+    });
+
+    // Initialize on load
+    window.addEventListener('load', () => {
+      loadBestWpm();
+      resetTest(true);
+    });
+  </script>
 </body>
 </html>

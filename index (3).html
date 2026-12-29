@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Typing Sikho — Typing Practice & Speed Test</title>
+
+  <!-- Google Fonts: Inter for UI, JetBrains Mono for Typing Arena -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            bg: 'rgb(var(--bg) / <alpha-value>)',
+            card: 'rgb(var(--card) / <alpha-value>)',
+            cardHover: 'rgb(var(--cardHover) / <alpha-value>)',
+            borderSubtle: 'rgb(var(--borderSubtle) / <alpha-value>)',
+            accentGreen: 'rgb(var(--accentGreen) / <alpha-value>)',
+            accentRed: 'rgb(var(--accentRed) / <alpha-value>)',
+            white: 'rgb(var(--white) / <alpha-value>)',
+            gray: {
+              100: 'rgb(var(--gray100) / <alpha-value>)',
+              200: 'rgb(var(--gray200) / <alpha-value>)',
+              300: 'rgb(var(--gray300) / <alpha-value>)',
+              400: 'rgb(var(--gray400) / <alpha-value>)',
+              500: 'rgb(var(--gray500) / <alpha-value>)',
+              600: 'rgb(var(--gray600) / <alpha-value>)',
+              700: 'rgb(var(--gray700) / <alpha-value>)',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg: 244 245 247;
+      --card: 255 255 255;
+      --cardHover: 236 238 242;
+      --borderSubtle: 218 221 228;
+      --accentGreen: 21 128 61;
+      --accentRed: 220 38 38;
+      --white: 17 24 39;
+      --gray100: 31 41 55;
+      --gray200: 31 41 55;
+      --gray300: 55 65 81;
+      --gray400: 75 85 99;
+      --gray500: 100 108 122;
+      --gray600: 120 128 142;
+      --gray700: 180 186 196;
+      color-scheme: light;
+    }
+    :root.dark {
+      --bg: 13 13 15;
+      --card: 22 22 26;
+      --cardHover: 30 30 36;
+      --borderSubtle: 38 38 46;
+      --accentGreen: 74 222 128;
+      --accentRed: 248 113 113;
+      --white: 255 255 255;
+      --gray100: 243 244 246;
+      --gray200: 229 231 235;
+      --gray300: 209 213 219;
+      --gray400: 156 163 175;
+      --gray500: 107 114 128;
+      --gray600: 75 85 99;
+      --gray700: 55 65 81;
+      color-scheme: dark;
+    }
+
+    /* Custom scrollbar for typing area */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgb(var(--bg));
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgb(var(--borderSubtle));
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgb(var(--gray600));
+    }
+
+    /* Smooth Caret Animation */
+    #caret {
+      top: 0;
+      left: 0;
+      position: absolute;
+      width: 2.5px;
+      background-color: rgb(var(--accentGreen));
+      border-radius: 2px;
+      pointer-events: none;
+      transition: transform 0.08s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.08s ease;
+      box-shadow: 0 0 8px rgba(74, 222, 128, 0.6);
+      z-index: 10;
+    }
+
+    .caret-blink {
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.15; }
+    }
+
+    /* Character states */
+    .key {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 0;
+      text-align: center;
+      border: 1px solid rgb(var(--borderSubtle));
+      border-radius: 6px;
+      color: rgb(var(--gray400));
+    }
+    .key-home { border-bottom: 3px solid rgb(var(--gray500)); }
+    .key-next {
+      background: rgb(var(--accentGreen));
+      border-color: rgb(var(--accentGreen));
+      color: rgb(var(--bg));
+      font-weight: 700;
+    }
+
+    .char {
+      position: relative;
+      transition: color 0.06s ease, background-color 0.06s ease;
+      border-radius: 3px;
+    }
+    .char-untyped {
+      color: rgb(var(--gray500));
+    }
+    .char-correct {
+      color: rgb(var(--accentGreen));
+    }
+    .char-incorrect {
+      color: rgb(var(--accentRed));
+      background-color: rgb(var(--accentRed) / 0.16);
+    }
+
+    /* Subtle key-press pulse on typing card */
+    .card-active-glow {
+      box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.25), 0 12px 32px -8px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Prevent text selection inside typing box */
+    .no-select {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  </style>
+</head>
+<body class="bg-bg text-gray-100 font-sans min-h-screen flex flex-col justify-between antialiased selection:bg-accentGreen/20 selection:text-accentGreen">
+
+  <!-- Top Navigation / Header -->
+  <header class="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-4 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-accentGreen/10 border border-accentGreen/30 flex items-center justify-center text-accentGreen">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-xl font-bold tracking-tight text-white leading-none">Typing Sikho</h1>
+        <p class="text-xs text-gray-400 mt-1">Typing Practice & Speed Test</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+    <button id="btn-sound" type="button" onclick="toggleSound()" class="bg-card border border-borderSubtle px-3 py-2 rounded-xl text-sm"></button>
+    <button id="btn-theme" type="button" onclick="toggleTheme()" class="bg-card border border-borderSubtle px-3 py-2 rounded-xl text-sm"></button>
+
+    <!-- Best WPM Badge -->
+    <div class="flex items-center gap-2 bg-card border border-borderSubtle px-3.5 py-2 rounded-xl">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-400" viewBox="0 0 20 20" fill="currentColor">
+        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+      </svg>
+      <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Best WPM:</span>
+      <span id="header-best-wpm" class="text-sm font-mono font-semibold text-white">0</span>
+    </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 flex-1 flex flex-col justify-center gap-5">
+
+    <!-- Mode & Configuration Bar -->
+    <section class="bg-card border border-borderSubtle rounded-2xl p-2 sm:p-2.5 flex flex-col md:flex-row items-center justify-between gap-3">
+      <!-- Mode Selector -->
+      <div class="flex items-center bg-bg p-1 rounded-xl w-full md:w-auto">
+        <button id="btn-mode-learn" onclick="setMode('learn')" class="flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all duration-150 text-gray-400 hover:text-gray-200">
+          🎓 सीखें
+        </button>
+        <button id="btn-mode-test" onclick="setMode('test')" class="flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all duration-150 bg-cardHover text-accentGreen shadow-sm">
+          Timed Test
+        </button>
+        <button id="btn-mode-practice" onclick="setMode('practice')" class="flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all duration-150 text-gray-400 hover:text-gray-200">
+          Practice Mode
+        </button>
+      </div>
+
+      <!-- Divider -->
+      <div class="hidden md:block h-6 w-px bg-borderSubtle"></div>
+
+      <!-- Sub-options: Lessons -->
+      <div id="options-learn" class="hidden items-center gap-2 w-full md:w-auto justify-center md:justify-end">
+        <label for="lesson-select" class="text-xs text-gray-500">पाठ:</label>
+        <select id="lesson-select" onchange="setLesson(+this.value)" class="min-w-0 bg-bg text-gray-200 border border-borderSubtle rounded-lg px-3 py-1.5 text-sm"></select>
+      </div>
+
+      <!-- Sub-options: Timed Durations -->
+      <div id="options-test" class="flex items-center gap-1.5 w-full md:w-auto justify-center md:justify-end">
+        <span class="text-xs text-gray-500 mr-1 hidden sm:inline">Duration:</span>
+        <button data-duration="15" onclick="setDuration(15)" class="duration-btn px-3.5 py-1.5 rounded-lg text-sm font-mono font-medium transition-all text-gray-400 hover:text-white hover:bg-cardHover">15s</button>
+        <button data-duration="30" onclick="setDuration(30)" class="duration-btn px-3.5 py-1.5 rounded-lg text-sm font-mono font-medium transition-all bg-accentGreen/15 text-accentGreen border border-accentGreen/30">30s</button>
+        <button data-duration="60" onclick="setDuration(60)" class="duration-btn px-3.5 py-1.5 rounded-lg text-sm font-mono font-medium transition-all text-gray-400 hover:text-white hover:bg-cardHover">60s</button>
+        <button data-duration="120" onclick="setDuration(120)" class="duration-btn px-3.5 py-1.5 rounded-lg text-sm font-mono font-medium transition-all text-gray-400 hover:text-white hover:bg-cardHover">120s</button>
+      </div>
+
+      <!-- Sub-options: Practice Categories -->
+      <div id="options-practice" class="hidden flex-wrap items-center gap-1.5 w-full md:w-auto justify-center md:justify-end">
+        <span class="text-xs text-gray-500 mr-1 hidden sm:inline">Category:</span>
+        <button data-category="words" onclick="setCategory('words')" class="category-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-all bg-accentGreen/15 text-accentGreen border border-accentGreen/30">Common Words</button>
+        <button data-category="quotes" onclick="setCategory('quotes')" class="category-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-all text-gray-400 hover:text-white hover:bg-cardHover">Quotes</button>
+        <button data-category="code" onclick="setCategory('code')" class="category-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-all text-gray-400 hover:text-white hover:bg-cardHover">Code Snippets</button>
+        <button data-category="hindi" onclick="setCategory('hindi')" class="category-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-all text-gray-400 hover:text-white hover:bg-cardHover">हिन्दी</button>
+      </div>
+    </section>
+
+    <!-- Lesson guide -->
+    <section id="lesson-info" class="hidden bg-card border border-borderSubtle rounded-2xl p-4">
+      <h2 id="lesson-title" class="text-base font-semibold text-white"></h2>
+      <p id="lesson-tip" class="text-sm text-gray-400 mt-1"></p>
+    </section>
+
+    <!-- Live Stats Bar -->
+    <section id="live-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-card border border-borderSubtle rounded-2xl px-4 py-3.5 flex flex-col">
+        <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">WPM</span>
+        <span id="stat-wpm" class="text-2xl sm:text-3xl font-mono font-bold text-white mt-1">0</span>
+      </div>
+      <div class="bg-card border border-borderSubtle rounded-2xl px-4 py-3.5 flex flex-col">
+        <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Accuracy</span>
+        <span id="stat-accuracy" class="text-2xl sm:text-3xl font-mono font-bold text-accentGreen mt-1">100%</span>
+      </div>
+      <div class="bg-card border border-borderSubtle rounded-2xl px-4 py-3.5 flex flex-col">
+        <span id="stat-time-label" class="text-xs font-medium text-gray-400 uppercase tracking-wider">Time Left</span>
+        <span id="stat-time" class="text-2xl sm:text-3xl font-mono font-bold text-white mt-1">30s</span>
+      </div>
+      <div class="bg-card border border-borderSubtle rounded-2xl px-4 py-3.5 flex flex-col">
+        <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Errors</span>
+        <span id="stat-errors" class="text-2xl sm:text-3xl font-mono font-bold text-accentRed mt-1">0</span>
+      </div>
+    </section>
+
+    <!-- Typing Arena Card -->
+    <section id="typing-arena" class="relative bg-card border border-borderSubtle rounded-2xl overflow-hidden transition-shadow duration-200">
+      <!-- Top Progress Bar -->
+      <div class="w-full h-1 bg-bg">
+        <div id="progress-bar" class="h-full bg-accentGreen transition-all duration-150 ease-out" style="width: 0%;"></div>
+      </div>
+
+      <!-- Hidden Input for seamless desktop & mobile typing -->
+      <input
+        id="hidden-input"
+        type="text"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+        aria-label="Typing input"
+        class="opacity-0 absolute pointer-events-none -z-10"
+      />
+
+      <!-- Click-to-Focus Overlay (shown when blurred) -->
+      <div id="focus-overlay" onclick="focusInput()" class="hidden absolute inset-0 z-20 bg-card/80 backdrop-blur-[2px] flex items-center justify-center cursor-pointer transition-opacity">
+        <div class="flex items-center gap-2.5 bg-bg border border-borderSubtle px-5 py-3 rounded-xl shadow-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-accentGreen" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
+          </svg>
+          <span class="text-sm font-medium text-gray-200">Click here or press any key to focus</span>
+        </div>
+      </div>
+
+      <!-- Text Container -->
+      <div
+        id="text-scroll-container"
+        onclick="focusInput()"
+        class="relative p-6 sm:p-8 min-h-[190px] max-h-[260px] overflow-y-auto cursor-text no-select"
+      >
+        <!-- Smooth Caret -->
+        <div id="caret" class="caret-blink"></div>
+        <!-- Rendered Characters -->
+        <div id="text-display" class="font-mono text-xl sm:text-2xl leading-relaxed tracking-wide break-words whitespace-pre-wrap"></div>
+      </div>
+
+      <!-- Bottom Action Bar inside Arena -->
+      <div class="px-6 py-3.5 bg-bg/50 border-t border-borderSubtle flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs text-gray-500">
+          <kbd class="px-2 py-0.5 bg-card border border-borderSubtle rounded text-gray-300 font-mono">Esc</kbd>
+          <span>to restart</span>
+          <span class="mx-1 text-gray-700">•</span>
+          <span>Start typing to begin</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="btn-restart"
+            onclick="resetTest(false)"
+            class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-card hover:bg-cardHover border border-borderSubtle text-sm font-medium text-gray-200 hover:text-white transition-all active:scale-95"
+            title="Restart current text (Esc)"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Restart</span>
+          </button>
+
+          <button
+            id="btn-new-text"
+            onclick="resetTest(true)"
+            class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-accentGreen/10 hover:bg-accentGreen/20 border border-accentGreen/30 text-sm font-medium text-accentGreen transition-all active:scale-95"
+            title="Load new text"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+            </svg>
+            <span>New Text</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- On-screen keyboard -->
+    <section id="keyboard-card" class="hidden bg-card border border-borderSubtle rounded-2xl p-3 sm:p-4">
+      <p id="finger-hint" class="text-center text-sm font-medium text-accentGreen mb-3" aria-live="polite"></p>
+      <div id="keyboard" class="flex flex-col gap-1.5 max-w-2xl mx-auto font-mono text-xs sm:text-sm"></div>
+    </section>
+
+    <!-- Results Summary Card (Hidden until completion) -->
+    <section id="results-card" class="hidden bg-card border border-borderSubtle rounded-2xl p-6 sm:p-8 shadow-2xl">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-borderSubtle">
+        <div>
+          <div class="flex items-center gap-3">
+            <h2 class="text-2xl font-bold text-white">Session Complete</h2>
+            <span id="new-best-badge" class="hidden px-2.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-semibold uppercase tracking-wider">
+              New Best WPM!
+            </span>
+          </div>
+          <p id="results-subtitle" class="text-sm text-gray-400 mt-1">30s Timed Test</p>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button
+            onclick="resetTest(false)"
+            class="px-4 py-2.5 rounded-xl bg-cardHover hover:bg-borderSubtle border border-borderSubtle text-sm font-medium text-gray-200 transition-all active:scale-95"
+          >
+            Retry Same Text
+          </button>
+          <button
+            id="btn-results-next"
+            onclick="nextText()"
+            class="px-5 py-2.5 rounded-xl bg-accentGreen hover:bg-emerald-400 text-bg text-sm font-semibold transition-all active:scale-95 shadow-lg shadow-accentGreen/20"
+          >
+            New Test
+          </button>
+        </div>
+      </div>
+
+      <p id="lesson-result" class="hidden mt-5 text-base font-medium text-white"></p>
+
+      <!-- Primary Metrics Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6">
+        <div class="bg-bg border border-borderSubtle rounded-xl p-4">
+          <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Speed</span>
+          <div class="flex items-baseline gap-1.5 mt-1">
+            <span id="res-wpm" class="text-3xl sm:text-4xl font-mono font-bold text-accentGreen">0</span>
+            <span class="text-xs font-mono text-gray-500">WPM</span>
+          </div>
+        </div>
+
+        <div class="bg-bg border border-borderSubtle rounded-xl p-4">
+          <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Accuracy</span>
+          <div class="flex items-baseline gap-1.5 mt-1">
+            <span id="res-accuracy" class="text-3xl sm:text-4xl font-mono font-bold text-white">100%</span>
+          </div>
+        </div>
+
+        <div class="bg-bg border border-borderSubtle rounded-xl p-4">
+          <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Characters</span>
+          <div class="flex items-baseline gap-1.5 mt-1 font-mono text-xl sm:text-2xl font-bold">
+            <span id="res-correct" class="text-accentGreen" title="Correct">0</span>
+            <span class="text-gray-600">/</span>
+            <span id="res-incorrect" class="text-accentRed" title="Incorrect">0</span>
+          </div>
+          <span class="text-[11px] text-gray-500">correct / errors</span>
+        </div>
+
+        <div class="bg-bg border border-borderSubtle rounded-xl p-4">
+          <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Best WPM</span>
+          <div class="flex items-baseline gap-1.5 mt-1">
+            <span id="res-best-wpm" class="text-3xl sm:text-4xl font-mono font-bold text-amber-400">0</span>
+            <span class="text-xs font-mono text-gray-500">WPM</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recent Results -->
+    <section id="history-card" class="hidden bg-card border border-borderSubtle rounded-2xl p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-semibold text-white">Recent Results</h2>
+        <button type="button" onclick="clearHistory()" class="text-xs text-gray-400 hover:text-accentRed">Clear</button>
+      </div>
+      <ul id="history-list" class="text-sm font-mono text-gray-300 divide-y divide-borderSubtle"></ul>
+    </section>
+
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-5 text-center text-xs text-gray-600">
+    Built for distraction-free typing practice. Press <span class="text-gray-400 font-mono">Esc</span> anytime to reset.
+  </footer>
+
+  <!-- Application Logic -->
+  <script>
+    // =========================================================================
+    // 1. CONTENT BANKS (Words, Quotes, Code Snippets)
+    // =========================================================================
+    const COMMON_WORDS = [
+      "the", "be", "to", "of", "and", "a", "in", "that", "have", "it", "for", "not", "on", "with",
+      "he", "as", "you", "do", "at", "this", "but", "his", "by", "from", "they", "we", "say", "her",
+      "she", "or", "an", "will", "my", "one", "all", "would", "there", "their", "what", "so", "up",
+      "out", "if", "about", "who", "get", "which", "go", "me", "when", "make", "can", "like", "time",
+      "no", "just", "him", "know", "take", "people", "into", "year", "your", "good", "some", "could",
+      "them", "see", "other", "than", "then", "now", "look", "only", "come", "its", "over", "think",
+      "also", "back", "after", "use", "two", "how", "our", "work", "first", "well", "way", "even",
+      "new", "want", "because", "any", "these", "give", "day", "most", "us", "system", "program",
+      "focus", "speed", "build", "create", "design", "simple", "clean", "fast", "learn", "write",
+      "keyboard", "screen", "window", "light", "energy", "future", "mind", "skill", "practice", "flow"
+    ];
+
+    const MOTIVATIONAL_QUOTES = [
+      "The secret of getting ahead is getting started. Break your complex overwhelming tasks into small manageable tasks, and then start on the first one.",
+      "Success is not final, failure is not fatal: it is the courage to continue that counts. Keep moving forward one keystroke at a time.",
+      "Quality is not an act, it is a habit. What you do every single day matters far more than what you do once in a while.",
+      "Simplicity is the ultimate sophistication. Focus on removing the unnecessary until only what truly matters remains.",
+      "Do not wait for the perfect moment. Take the moment you have right now and make it remarkable through consistent effort.",
+      "Every expert was once a beginner who refused to give up. Precision builds speed, and patience builds mastery."
+    ];
+
+    const CODE_SNIPPETS = [
+      "const fetchData = async (url) => { const res = await fetch(url); if (!res.ok) throw new Error('Failed'); return res.json(); };",
+      "function debounce(fn, delay = 300) { let timer; return (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), delay); }; }",
+      "const numbers = [1, 2, 3, 4, 5]; const doubled = numbers.filter(n => n % 2 === 0).map(n => n * 2); console.log(doubled);",
+      "def binary_search(arr, target): low, high = 0, len(arr) - 1; return (low + high) // 2 if target in arr else -1",
+      "document.querySelectorAll('.btn').forEach(btn => btn.addEventListener('click', (e) => e.target.classList.toggle('active')));"
+    ];
+
+    const HINDI_WORDS = [
+      "घर", "पानी", "काम", "नाम", "दिन", "रात", "समय", "लोग", "बात", "हाथ", "देश", "शहर",
+      "गाँव", "किताब", "स्कूल", "दोस्त", "परिवार", "खाना", "रास्ता", "सपना", "मेहनत", "सफलता",
+      "आज", "कल", "अच्छा", "नया", "बड़ा", "छोटा", "सुंदर", "आसान", "पढ़ना", "लिखना", "सीखना", "चलना"
+    ];
+
+    // Lessons for beginners, in learning order
+    const LESSONS = [
+      { title: 'F और J — शुरुआत', tip: 'F और J पर छोटे उभार होते हैं। बाएँ हाथ की तर्जनी F पर, दाएँ की J पर रखें। कीबोर्ड की तरफ़ न देखें।', text: 'fff jjj fff jjj fj fj jf jf ffj jjf fjf jfj fj jf' },
+      { title: 'होम रो — बायाँ हाथ (A S D F)', tip: 'छोटी उंगली A, अनामिका S, मध्यमा D, तर्जनी F पर। हर बटन के बाद उंगली वापस अपनी जगह लाएँ।', text: 'aaa sss ddd fff asdf fdsa sad dad add fad as ads dads' },
+      { title: 'होम रो — दायाँ हाथ (J K L ;)', tip: 'तर्जनी J, मध्यमा K, अनामिका L, छोटी उंगली ; पर। स्पेस अंगूठे से दबाएँ।', text: 'jjj kkk lll ;;; jkl; ;lkj jk kl lj all lad ask flask' },
+      { title: 'होम रो — पूरा (G और H के साथ)', tip: 'G बाईं तर्जनी से, H दाईं तर्जनी से। दबाकर वापस F और J पर आएँ।', text: 'ggg hhh has had gas ash hall half glad flag dash salad' },
+      { title: 'ऊपर की लाइन — E और I', tip: 'E बाईं मध्यमा से, I दाईं मध्यमा से।', text: 'ded kik see like side life idea said hide field alike' },
+      { title: 'ऊपर की लाइन — R और U', tip: 'दोनों तर्जनी उंगलियों से।', text: 'frf juj rug fur ride sure ruler rider fires guide users' },
+      { title: 'ऊपर की लाइन — बाकी अक्षर', tip: 'Q W T Y O P। अपनी होम रो से सीधे ऊपर जाएँ और वापस आएँ।', text: 'we to you top two pot yet quit write quote water power today' },
+      { title: 'नीचे की लाइन — V B N M', tip: 'V और B बाईं तर्जनी से, N और M दाईं तर्जनी से।', text: 'van ban man move name number member seven bring harmony' },
+      { title: 'नीचे की लाइन — Z X C , .', tip: 'Z छोटी उंगली, X अनामिका, C मध्यमा से।', text: 'zoo six cat box can cold, next size, exact. lazy fox, mix.' },
+      { title: 'Capital अक्षर — Shift', tip: 'Shift हमेशा दूसरे हाथ की छोटी उंगली से दबाएँ।', text: 'Ram and Sita live in Delhi. Asha went to Mumbai on Monday.' },
+      { title: 'अंक 1 से 0', tip: 'अंक सबसे ऊपर की लाइन में हैं। उंगली बढ़ाएँ और वापस होम रो पर आएँ।', text: '123 456 789 100 25 7 days 30 pens 2026 5 kg 18 km 90 marks' },
+      { title: 'विराम चिह्न', tip: '? ! " जैसे चिह्नों के लिए Shift चाहिए।', text: 'Hello! How are you? I am fine, thanks. "Yes," she said; let us go.' },
+      { title: 'आख़िरी अभ्यास — पूरे वाक्य', tip: 'पहले सही टाइप करें, रफ़्तार अपने आप बढ़ेगी।', text: 'The quick brown fox jumps over the lazy dog. Practice a little every day, and your speed will grow.' }
+    ];
+    const PASS_ACCURACY = 90;
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      mode: 'test',          // 'test' | 'practice'
+      duration: 30,          // 15 | 30 | 60 | 120
+      category: 'words',     // 'words' | 'quotes' | 'code' | 'hindi'
+      text: '',
+      typed: '',
+      units: [],             // on-screen letters: { start, end }
+      startedAt: 0,
+      sound: false,
+      lesson: 0,
+      passed: [],            // numbers of cleared lessons
+      charIndex: 0,
+      totalTyped: 0,
+      totalErrors: 0,
+      correctChars: 0,
+      isRunning: false,
+      isFinished: false,
+      timeLeft: 30,
+      timeElapsed: 0,
+      timerId: null,
+      bestWpm: 0,
+    };
+
+    // =========================================================================
+    // 3. DOM ELEMENTS
+    // =========================================================================
+    const el = {
+      headerBestWpm: document.getElementById('header-best-wpm'),
+      btnModeTest: document.getElementById('btn-mode-test'),
+      btnModePractice: document.getElementById('btn-mode-practice'),
+      optionsTest: document.getElementById('options-test'),
+      optionsPractice: document.getElementById('options-practice'),
+      statWpm: document.getElementById('stat-wpm'),
+      statAccuracy: document.getElementById('stat-accuracy'),
+      statTimeLabel: document.getElementById('stat-time-label'),
+      statTime: document.getElementById('stat-time'),
+      statErrors: document.getElementById('stat-errors'),
+      typingArena: document.getElementById('typing-arena'),
+      progressBar: document.getElementById('progress-bar'),
+      hiddenInput: document.getElementById('hidden-input'),
+      focusOverlay: document.getElementById('focus-overlay'),
+      textScrollContainer: document.getElementById('text-scroll-container'),
+      textDisplay: document.getElementById('text-display'),
+      caret: document.getElementById('caret'),
+      resultsCard: document.getElementById('results-card'),
+      newBestBadge: document.getElementById('new-best-badge'),
+      resultsSubtitle: document.getElementById('results-subtitle'),
+      resWpm: document.getElementById('res-wpm'),
+      resAccuracy: document.getElementById('res-accuracy'),
+      resCorrect: document.getElementById('res-correct'),
+      resIncorrect: document.getElementById('res-incorrect'),
+      resBestWpm: document.getElementById('res-best-wpm'),
+    };
+
+    // =========================================================================
+    // 4. INITIALIZATION & STORAGE
+    // =========================================================================
+    function loadBestWpm() {
+      try {
+        const saved = localStorage.getItem('keypulse_best_wpm');
+        state.bestWpm = saved ? parseInt(saved, 10) || 0 : 0;
+      } catch (err) {
+        state.bestWpm = 0;
+      }
+      el.headerBestWpm.textContent = state.bestWpm;
+    }
+
+    function saveBestWpm(wpm) {
+      if (wpm > state.bestWpm) {
+        state.bestWpm = wpm;
+        el.headerBestWpm.textContent = state.bestWpm;
+        try {
+          localStorage.setItem('keypulse_best_wpm', String(wpm));
+        } catch (err) {
+          // Ignore storage quota / privacy mode errors
+        }
+        return true;
+      }
+      return false;
+    }
+
+    // =========================================================================
+    // 5. TEXT GENERATION & RENDERING
+    // =========================================================================
+    function generateWords(count = 45, bank = COMMON_WORDS) {
+      const words = [];
+      for (let i = 0; i < count; i++) {
+        const rand = bank[Math.floor(Math.random() * bank.length)];
+        words.push(rand);
+      }
+      return words.join(' ');
+    }
+
+    function generateText() {
+      if (state.mode === 'learn') {
+        return LESSONS[state.lesson].text;
+      } else if (state.mode === 'test') {
+        // Generate enough words for the selected duration
+        const wordCount = state.duration === 15 ? 40 : state.duration === 30 ? 75 : state.duration === 60 ? 130 : 260;
+        return generateWords(wordCount);
+      } else {
+        if (state.category === 'hindi') {
+          return generateWords(20, HINDI_WORDS);
+        } else if (state.category === 'words') {
+          return generateWords(30);
+        } else if (state.category === 'quotes') {
+          return MOTIVATIONAL_QUOTES[Math.floor(Math.random() * MOTIVATIONAL_QUOTES.length)];
+        } else {
+          return CODE_SNIPPETS[Math.floor(Math.random() * CODE_SNIPPETS.length)];
+        }
+      }
+    }
+
+    // Hindi matras must stay in the same span as their consonant, or they render broken
+    function splitUnits(text) {
+      if (window.Intl && Intl.Segmenter) {
+        return Array.from(new Intl.Segmenter('hi', { granularity: 'grapheme' }).segment(text), s => s.segment);
+      }
+      return text.match(/[\s\S][\u0900-\u0903\u093A-\u094F\u0951-\u0957\u0962\u0963]*/g) || [];
+    }
+
+    function renderText() {
+      el.textDisplay.innerHTML = '';
+      const fragment = document.createDocumentFragment();
+      state.units = [];
+      let start = 0;
+
+      for (const part of splitUnits(state.text)) {
+        const span = document.createElement('span');
+        span.className = 'char char-untyped';
+        span.textContent = part;
+        fragment.appendChild(span);
+        state.units.push({ start, end: start + part.length });
+        start += part.length;
+      }
+
+      el.textDisplay.appendChild(fragment);
+      el.textScrollContainer.scrollTop = 0;
+      updateCaretPosition();
+    }
+
+    function paintText() {
+      const typed = state.typed;
+      state.units.forEach((u, i) => {
+        const got = typed.slice(u.start, u.end);
+        let cls = 'char-untyped';
+        if (got && !state.text.slice(u.start, u.end).startsWith(got)) cls = 'char-incorrect';
+        else if (typed.length >= u.end) cls = 'char-correct';
+        el.textDisplay.children[i].className = 'char ' + cls;
+      });
+    }
+
+    function updateCaretPosition() {
+      const chars = el.textDisplay.children;
+      if (!chars.length) return;
+
+      let index = state.units.findIndex(u => state.charIndex < u.end);
+      if (index === -1) index = chars.length;
+      const targetChar = chars[Math.min(index, chars.length - 1)];
+
+      if (!targetChar) return;
+
+      const isAtEnd = index >= chars.length;
+      const left = isAtEnd ? targetChar.offsetLeft + targetChar.offsetWidth : targetChar.offsetLeft;
+      const top = targetChar.offsetTop;
+      const height = targetChar.offsetHeight;
+
+      el.caret.style.transform = `translate(${left}px, ${top + 2}px)`;
+      el.caret.style.height = `${height - 4}px`;
+      updateKeyboard();
+
+      // Smoothly auto-scroll container if caret moves near bottom
+      const container = el.textScrollContainer;
+      const caretBottom = top + height;
+      const visibleBottom = container.scrollTop + container.clientHeight;
+
+      if (caretBottom > visibleBottom - 40) {
+        container.scrollTo({
+          top: top - 40,
+          behavior: 'smooth'
+        });
+      } else if (top < container.scrollTop) {
+        container.scrollTo({
+          top: Math.max(0, top - 20),
+          behavior: 'smooth'
+        });
+      }
+    }
+
+    // =========================================================================
+    // 6. MODE & SETTINGS CONTROLS
+    // =========================================================================
+    function setMode(mode) {
+      state.mode = mode;
+
+      for (const m of ['learn', 'test', 'practice']) {
+        const on = m === mode;
+        document.getElementById('btn-mode-' + m).className = 'flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all duration-150 ' +
+          (on ? 'bg-cardHover text-accentGreen shadow-sm' : 'text-gray-400 hover:text-gray-200');
+        const options = document.getElementById('options-' + m);
+        options.classList.toggle('hidden', !on);
+        options.classList.toggle('flex', on);
+      }
+      el.statTimeLabel.textContent = mode === 'test' ? 'Time Left' : 'Elapsed';
+
+      resetTest(true);
+    }
+
+    function setDuration(seconds) {
+      state.duration = seconds;
+      document.querySelectorAll('.duration-btn').forEach(btn => {
+        const isActive = parseInt(btn.dataset.duration, 10) === seconds;
+        btn.className = isActive
+          ? 'duration-btn px-3.5 py-1.5 rounded-lg text-sm font-mono font-medium transition-all bg-accentGreen/15 text-accentGreen border border-accentGreen/30'
+          : 'duration-btn px-3.5 py-1.5 rounded-lg text-sm font-mono font-medium transition-all text-gray-400 hover:text-white hover:bg-cardHover';
+      });
+      resetTest(true);
+    }
+
+    function setCategory(category) {
+      state.category = category;
+      document.querySelectorAll('.category-btn').forEach(btn => {
+        const isActive = btn.dataset.category === category;
+        btn.className = isActive
+          ? 'category-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-all bg-accentGreen/15 text-accentGreen border border-accentGreen/30'
+          : 'category-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-all text-gray-400 hover:text-white hover:bg-cardHover';
+      });
+      resetTest(true);
+    }
+
+    // =========================================================================
+    // 7. TIMER & LIVE STATS LOGIC
+    // =========================================================================
+    function startTimer() {
+      if (state.isRunning) return;
+      state.isRunning = true;
+      el.caret.classList.remove('caret-blink');
+
+      state.startedAt = performance.now();
+      state.timerId = setInterval(tick, 200);
+    }
+
+    function tick() {
+      state.timeElapsed = (performance.now() - state.startedAt) / 1000;
+
+      if (state.mode === 'test') {
+        state.timeElapsed = Math.min(state.timeElapsed, state.duration);
+        state.timeLeft = Math.ceil(state.duration - state.timeElapsed);
+        el.statTime.textContent = `${state.timeLeft}s`;
+        el.progressBar.style.width = `${(state.timeElapsed / state.duration) * 100}%`;
+
+        if (state.timeElapsed >= state.duration) {
+          finishSession();
+          return;
+        }
+      } else {
+        el.statTime.textContent = `${Math.floor(state.timeElapsed)}s`;
+      }
+
+      updateLiveStats();
+    }
+
+    function calculateWpm() {
+      // Under 1 second the number is meaningless
+      const minutes = Math.max(state.timeElapsed, 1) / 60;
+      if (!state.startedAt) return 0;
+      // Standard WPM: (correct characters / 5) / minutes
+      return Math.max(0, Math.round((state.correctChars / 5) / minutes));
+    }
+
+    function calculateAccuracy() {
+      if (state.totalTyped === 0) return 100;
+      const acc = ((state.totalTyped - state.totalErrors) / state.totalTyped) * 100;
+      return Math.max(0, Math.min(100, Math.round(acc)));
+    }
+
+    function updateLiveStats() {
+      el.statWpm.textContent = calculateWpm();
+      el.statAccuracy.textContent = `${calculateAccuracy()}%`;
+      el.statErrors.textContent = state.totalErrors;
+
+      if (state.mode === 'practice' && state.text.length > 0) {
+        const pct = (state.charIndex / state.text.length) * 100;
+        el.progressBar.style.width = `${Math.min(100, pct)}%`;
+      }
+    }
+
+    // =========================================================================
+    // 8. TYPING HANDLER
+    // =========================================================================
+    function handleKeydown(e) {
+      // Global Escape shortcut to restart immediately
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        resetTest(false);
+        return;
+      }
+
+      // Leave keyboard navigation and focused buttons alone
+      if (e.key === 'Tab') return;
+      if (e.target.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return;
+
+      if (state.isFinished) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          nextText();
+        }
+        return;
+      }
+
+      // Ignore modifier combinations (Ctrl+C, Cmd+R, etc.)
+      if (e.ctrlKey || e.metaKey) return;
+
+      // Focus input if user starts typing while blurred
+      if (document.activeElement !== el.hiddenInput) {
+        focusInput();
+      }
+    }
+
+    function handleInput() {
+      if (state.isFinished) return;
+
+      const value = el.hiddenInput.value.slice(0, state.text.length);
+      const before = state.typed;
+      let same = 0;
+      while (same < before.length && same < value.length && before[same] === value[same]) same++;
+      if (same === before.length && same === value.length) return;
+
+      // Auto-start timer on first keystroke
+      if (!state.isRunning && value.length) startTimer();
+
+      let wrong = false;
+      for (let i = same; i < value.length; i++) {
+        state.totalTyped += 1;
+        if (value[i] !== state.text[i]) {
+          state.totalErrors += 1;
+          wrong = true;
+        }
+      }
+
+      state.typed = value;
+      state.charIndex = value.length;
+      state.correctChars = [...value].filter((c, i) => c === state.text[i]).length;
+      if (value.length > same) playClick(wrong);
+
+      // Timed test: add more words so fast typists never run out
+      if (state.mode === 'test' && state.text.length - value.length < 60) {
+        state.text += ' ' + generateWords(40);
+        const scroll = el.textScrollContainer.scrollTop;
+        renderText();
+        el.textScrollContainer.scrollTop = scroll;
+      }
+
+      paintText();
+      updateCaretPosition();
+      updateLiveStats();
+
+      // Check if user reached the end of the passage
+      if (state.charIndex >= state.text.length) {
+        state.timeElapsed = (performance.now() - state.startedAt) / 1000;
+        finishSession();
+      }
+    }
+
+    // =========================================================================
+    // 9. FINISH & RESET FLOW
+    // =========================================================================
+    function finishSession() {
+      clearInterval(state.timerId);
+      state.isRunning = false;
+      state.isFinished = true;
+
+      const finalWpm = calculateWpm();
+      const finalAcc = calculateAccuracy();
+      // Short lesson drills do not count towards Best WPM
+      const isNewBest = state.mode !== 'learn' && saveBestWpm(finalWpm);
+
+      // Update live stats one last time
+      el.statWpm.textContent = finalWpm;
+      el.statAccuracy.textContent = `${finalAcc}%`;
+      el.statErrors.textContent = state.totalErrors;
+      el.progressBar.style.width = '100%';
+
+      // Populate Results Card
+      el.resWpm.textContent = finalWpm;
+      el.resAccuracy.textContent = `${finalAcc}%`;
+      el.resCorrect.textContent = state.correctChars;
+      el.resIncorrect.textContent = state.totalErrors;
+      el.resBestWpm.textContent = state.bestWpm;
+
+      if (isNewBest && finalWpm > 0) {
+        el.newBestBadge.classList.remove('hidden');
+      } else {
+        el.newBestBadge.classList.add('hidden');
+      }
+
+      showLessonResult(finalAcc);
+
+      if (state.mode === 'learn') {
+        el.resultsSubtitle.textContent = `पाठ ${state.lesson + 1}: ${LESSONS[state.lesson].title}`;
+      } else if (state.mode === 'test') {
+        el.resultsSubtitle.textContent = `${state.duration}s Timed Test`;
+      } else {
+        const catNames = { words: 'Common Words', quotes: 'Motivational Quotes', code: 'Code Snippets', hindi: 'हिन्दी' };
+        el.resultsSubtitle.textContent = `Practice Mode • ${catNames[state.category]} (${Math.round(state.timeElapsed)}s)`;
+      }
+
+      addHistory(finalWpm, finalAcc, el.resultsSubtitle.textContent);
+      el.hiddenInput.blur();
+
+      // Swap Arena for Results Card
+      showLessonPanels(false);
+      el.typingArena.classList.add('hidden');
+      el.resultsCard.classList.remove('hidden');
+    }
+
+    function resetTest(generateNew = true) {
+      clearInterval(state.timerId);
+      state.isRunning = false;
+      state.isFinished = false;
+      state.charIndex = 0;
+      state.totalTyped = 0;
+      state.totalErrors = 0;
+      state.correctChars = 0;
+      state.timeElapsed = 0;
+      state.startedAt = 0;
+      state.typed = '';
+      el.hiddenInput.value = '';
+      state.timeLeft = state.duration;
+
+      if (generateNew || !state.text) {
+        state.text = generateText();
+      }
+
+      // Reset UI
+      el.resultsCard.classList.add('hidden');
+      showLessonPanels(true);
+      el.typingArena.classList.remove('hidden');
+      el.progressBar.style.width = '0%';
+      el.statWpm.textContent = '0';
+      el.statAccuracy.textContent = '100%';
+      el.statErrors.textContent = '0';
+      el.statTime.textContent = state.mode === 'test' ? `${state.duration}s` : '0s';
+      el.caret.classList.add('caret-blink');
+
+      renderText();
+      focusInput();
+    }
+
+    // =========================================================================
+    // LEARN MODE
+    // =========================================================================
+    const KEY_ROWS = ['1234567890', 'qwertyuiop', 'asdfghjkl;\'', 'zxcvbnm,./'];
+    const SHIFTED = { '!': '1', '?': '/', '"': "'", ':': ';' };
+    const FINGERS = {
+      'बाएँ हाथ की छोटी उंगली': '1qaz', 'बाएँ हाथ की अनामिका': '2wsx', 'बाएँ हाथ की मध्यमा': '3edc', 'बाएँ हाथ की तर्जनी': '45rtfgvb',
+      'दाएँ हाथ की तर्जनी': '67yuhjnm', 'दाएँ हाथ की मध्यमा': '8ik,', 'दाएँ हाथ की अनामिका': '9ol.', 'दाएँ हाथ की छोटी उंगली': "0p;/'"
+    };
+
+    function buildKeyboard() {
+      const board = document.getElementById('keyboard');
+      const addKey = (row, id, label, grow = 1) => {
+        const key = document.createElement('div');
+        key.className = 'key' + ('asdfjkl;'.includes(id) ? ' key-home' : '');
+        key.dataset.key = id;
+        key.textContent = label;
+        key.style.flexGrow = grow;
+        row.appendChild(key);
+      };
+      KEY_ROWS.forEach((chars, i) => {
+        const row = document.createElement('div');
+        row.className = 'flex gap-1 sm:gap-1.5';
+        if (i === 3) addKey(row, 'shift-left', '⇧', 1.8);
+        for (const c of chars) addKey(row, c, c.toUpperCase());
+        if (i === 3) addKey(row, 'shift-right', '⇧', 1.8);
+        board.appendChild(row);
+      });
+      const last = document.createElement('div');
+      last.className = 'flex justify-center';
+      addKey(last, ' ', 'Space');
+      last.firstChild.style.maxWidth = '55%';
+      board.appendChild(last);
+
+      const select = document.getElementById('lesson-select');
+      LESSONS.forEach((lesson, i) => select.add(new Option(lesson.title, i)));
+    }
+
+    function updateKeyboard() {
+      if (state.mode !== 'learn') return;
+      document.querySelectorAll('.key-next').forEach(k => k.classList.remove('key-next'));
+      const next = state.text[state.charIndex];
+      const hint = document.getElementById('finger-hint');
+      if (next === undefined) { hint.textContent = ''; return; }
+
+      const shift = next in SHIFTED || next !== next.toLowerCase();
+      const base = SHIFTED[next] || next.toLowerCase();
+      const mark = id => document.querySelector(`.key[data-key="${CSS.escape(id)}"]`)?.classList.add('key-next');
+      mark(base);
+
+      const finger = Object.keys(FINGERS).find(f => FINGERS[f].includes(base));
+      let message = next === ' ' ? 'Space — अंगूठे से दबाएँ' : `"${next}" — ${finger}`;
+      if (shift && finger) {
+        const leftHand = finger.startsWith('बाएँ');
+        mark(leftHand ? 'shift-right' : 'shift-left');
+        message += ` + ${leftHand ? 'दायाँ' : 'बायाँ'} Shift`;
+      }
+      // Tell the learner to fix a mistake before going on
+      if (state.typed !== state.text.slice(0, state.typed.length)) message = 'ग़लती हुई है — Backspace दबाकर ठीक करें';
+      hint.textContent = message;
+    }
+
+    function showLessonPanels(show) {
+      const on = show && state.mode === 'learn';
+      document.getElementById('keyboard-card').classList.toggle('hidden', !on);
+      document.getElementById('lesson-info').classList.toggle('hidden', state.mode !== 'learn');
+      // Hide the stats while learning so the keyboard fits on screen
+      document.getElementById('live-stats').classList.toggle('hidden', state.mode === 'learn');
+      if (state.mode !== 'learn') return;
+      const lesson = LESSONS[state.lesson];
+      document.getElementById('lesson-title').textContent = `पाठ ${state.lesson + 1}/${LESSONS.length}: ${lesson.title}`;
+      document.getElementById('lesson-tip').textContent = lesson.tip;
+    }
+
+    function refreshLessonList() {
+      const select = document.getElementById('lesson-select');
+      [...select.options].forEach((option, i) => {
+        option.textContent = `${state.passed.includes(i) ? '✅ ' : ''}${i + 1}. ${LESSONS[i].title}`;
+      });
+      select.value = state.lesson;
+    }
+
+    function setLesson(index) {
+      state.lesson = index;
+      store('keypulse_lesson', String(index));
+      refreshLessonList();
+      resetTest(true);
+    }
+
+    function loadLessons() {
+      try {
+        const saved = JSON.parse(load('keypulse_passed') || '[]');
+        state.passed = Array.isArray(saved) ? saved : [];
+      } catch (err) {
+        state.passed = [];
+      }
+      const last = parseInt(load('keypulse_lesson'), 10);
+      state.lesson = LESSONS[last] ? last : 0;
+      buildKeyboard();
+      refreshLessonList();
+    }
+
+    function showLessonResult(accuracy) {
+      const box = document.getElementById('lesson-result');
+      const button = document.getElementById('btn-results-next');
+      box.classList.toggle('hidden', state.mode !== 'learn');
+      button.textContent = 'New Test';
+      if (state.mode !== 'learn') return;
+
+      const passed = accuracy >= PASS_ACCURACY;
+      if (passed && !state.passed.includes(state.lesson)) {
+        state.passed.push(state.lesson);
+        store('keypulse_passed', JSON.stringify(state.passed));
+        refreshLessonList();
+      }
+      const isLast = state.lesson === LESSONS.length - 1;
+      box.textContent = !passed
+        ? `Accuracy ${PASS_ACCURACY}% से कम है। धीरे टाइप करके इस पाठ को दोबारा करें।`
+        : isLast ? '🎉 बधाई! आख़िरी पाठ भी पास हो गया। अब Timed Test आज़माएँ।' : '✅ शाबाश! पाठ पास हो गया।';
+      button.textContent = !passed ? 'दोबारा करें' : isLast ? 'Timed Test' : 'अगला पाठ';
+    }
+
+    // Main button on the results card
+    function nextText() {
+      if (state.mode !== 'learn') return resetTest(true);
+      const passed = document.getElementById('btn-results-next').textContent !== 'दोबारा करें';
+      if (!passed) return resetTest(false);
+      if (state.lesson === LESSONS.length - 1) return setMode('test');
+      setLesson(state.lesson + 1);
+    }
+
+    // =========================================================================
+    // THEME, SOUND & HISTORY
+    // =========================================================================
+    function store(key, value) {
+      try { localStorage.setItem(key, value); } catch (err) {}
+    }
+
+    function load(key) {
+      try { return localStorage.getItem(key); } catch (err) { return null; }
+    }
+
+    function setTheme(dark) {
+      document.documentElement.classList.toggle('dark', dark);
+      document.getElementById('btn-theme').textContent = dark ? '☀️ Light' : '🌙 Dark';
+    }
+
+    function toggleTheme() {
+      const dark = !document.documentElement.classList.contains('dark');
+      setTheme(dark);
+      store('keypulse_theme', dark ? 'dark' : 'light');
+      focusInput();
+    }
+
+    function setSound(on) {
+      state.sound = on;
+      document.getElementById('btn-sound').textContent = on ? '🔊 Sound' : '🔇 Sound';
+    }
+
+    function toggleSound() {
+      setSound(!state.sound);
+      store('keypulse_sound', state.sound ? '1' : '0');
+      focusInput();
+    }
+
+    let audio = null;
+    function playClick(wrong) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!state.sound || !AudioCtx) return;
+      audio = audio || new AudioCtx();
+      if (audio.state === 'suspended') audio.resume();
+      const osc = audio.createOscillator();
+      const gain = audio.createGain();
+      osc.frequency.value = wrong ? 180 : 620;
+      gain.gain.setValueAtTime(0.05, audio.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.05);
+      osc.connect(gain).connect(audio.destination);
+      osc.start();
+      osc.stop(audio.currentTime + 0.05);
+    }
+
+    function getHistory() {
+      try {
+        const list = JSON.parse(load('keypulse_history') || '[]');
+        return Array.isArray(list) ? list : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function renderHistory(list = getHistory()) {
+      const ul = document.getElementById('history-list');
+      ul.textContent = '';
+      for (const r of list) {
+        const li = document.createElement('li');
+        li.className = 'py-2 flex flex-wrap justify-between gap-2';
+        const what = document.createElement('span');
+        what.textContent = `${r.date} • ${r.label}`;
+        const score = document.createElement('span');
+        score.textContent = `${r.wpm} WPM • ${r.acc}%`;
+        li.append(what, score);
+        ul.appendChild(li);
+      }
+      document.getElementById('history-card').classList.toggle('hidden', !list.length);
+    }
+
+    function addHistory(wpm, acc, label) {
+      const date = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+      const list = [{ date, wpm, acc, label }, ...getHistory()].slice(0, 10);
+      store('keypulse_history', JSON.stringify(list));
+      renderHistory(list);
+    }
+
+    function clearHistory() {
+      store('keypulse_history', '[]');
+      renderHistory([]);
+    }
+
+    // =========================================================================
+    // 10. FOCUS MANAGEMENT & EVENTS
+    // =========================================================================
+    function focusInput() {
+      if (state.isFinished) return;
+      el.hiddenInput.focus({ preventScroll: true });
+      el.focusOverlay.classList.add('hidden');
+      el.typingArena.classList.add('card-active-glow');
+    }
+
+    el.hiddenInput.addEventListener('blur', () => {
+      if (!state.isFinished) {
+        el.focusOverlay.classList.remove('hidden');
+        el.typingArena.classList.remove('card-active-glow');
+      }
+    });
+
+    el.hiddenInput.addEventListener('focus', () => {
+      el.focusOverlay.classList.add('hidden');
+      el.typingArena.classList.add('card-active-glow');
+    });
+
+    // Global keydown listener for smooth desktop experience
+    window.addEventListener('keydown', handleKeydown);
+    el.hiddenInput.addEventListener('input', handleInput);
+    ['paste', 'drop'].forEach(type => el.hiddenInput.addEventListener(type, e => e.preventDefault()));
+
+    // Reposition caret cleanly on window resize
+    window.addEventListener('resize', () => {
+      if (!state.isFinished) updateCaretPosition();
+    });
+
+    // Initialize on load
+    window.addEventListener('load', () => {
+      setTheme(load('keypulse_theme') !== 'light');
+      setSound(load('keypulse_sound') === '1');
+      renderHistory();
+      loadBestWpm();
+      loadLessons();
+      // First-time visitors with nothing passed or scored start with the lessons
+      if (!state.bestWpm && !getHistory().length) setMode('learn');
+      else resetTest(true);
+    });
+  </script>
+</body>
+</html>

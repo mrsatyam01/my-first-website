@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KeyPulse — Typing Practice & Speed Test</title>
+  <title>Typing Sikho — Typing Practice & Speed Test</title>
 
   <!-- Google Fonts: Inter for UI, JetBrains Mono for Typing Arena -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -120,6 +120,23 @@
     }
 
     /* Character states */
+    .key {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 0;
+      text-align: center;
+      border: 1px solid rgb(var(--borderSubtle));
+      border-radius: 6px;
+      color: rgb(var(--gray400));
+    }
+    .key-home { border-bottom: 3px solid rgb(var(--gray500)); }
+    .key-next {
+      background: rgb(var(--accentGreen));
+      border-color: rgb(var(--accentGreen));
+      color: rgb(var(--bg));
+      font-weight: 700;
+    }
+
     .char {
       position: relative;
       transition: color 0.06s ease, background-color 0.06s ease;
@@ -159,7 +176,7 @@
         </svg>
       </div>
       <div>
-        <h1 class="text-xl font-bold tracking-tight text-white leading-none">KeyPulse</h1>
+        <h1 class="text-xl font-bold tracking-tight text-white leading-none">Typing Sikho</h1>
         <p class="text-xs text-gray-400 mt-1">Typing Practice & Speed Test</p>
       </div>
     </div>
@@ -186,6 +203,9 @@
     <section class="bg-card border border-borderSubtle rounded-2xl p-2 sm:p-2.5 flex flex-col md:flex-row items-center justify-between gap-3">
       <!-- Mode Selector -->
       <div class="flex items-center bg-bg p-1 rounded-xl w-full md:w-auto">
+        <button id="btn-mode-learn" onclick="setMode('learn')" class="flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all duration-150 text-gray-400 hover:text-gray-200">
+          🎓 सीखें
+        </button>
         <button id="btn-mode-test" onclick="setMode('test')" class="flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all duration-150 bg-cardHover text-accentGreen shadow-sm">
           Timed Test
         </button>
@@ -196,6 +216,12 @@
 
       <!-- Divider -->
       <div class="hidden md:block h-6 w-px bg-borderSubtle"></div>
+
+      <!-- Sub-options: Lessons -->
+      <div id="options-learn" class="hidden items-center gap-2 w-full md:w-auto justify-center md:justify-end">
+        <label for="lesson-select" class="text-xs text-gray-500">पाठ:</label>
+        <select id="lesson-select" onchange="setLesson(+this.value)" class="min-w-0 bg-bg text-gray-200 border border-borderSubtle rounded-lg px-3 py-1.5 text-sm"></select>
+      </div>
 
       <!-- Sub-options: Timed Durations -->
       <div id="options-test" class="flex items-center gap-1.5 w-full md:w-auto justify-center md:justify-end">
@@ -216,8 +242,14 @@
       </div>
     </section>
 
+    <!-- Lesson guide -->
+    <section id="lesson-info" class="hidden bg-card border border-borderSubtle rounded-2xl p-4">
+      <h2 id="lesson-title" class="text-base font-semibold text-white"></h2>
+      <p id="lesson-tip" class="text-sm text-gray-400 mt-1"></p>
+    </section>
+
     <!-- Live Stats Bar -->
-    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+    <section id="live-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
       <div class="bg-card border border-borderSubtle rounded-2xl px-4 py-3.5 flex flex-col">
         <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">WPM</span>
         <span id="stat-wpm" class="text-2xl sm:text-3xl font-mono font-bold text-white mt-1">0</span>
@@ -314,6 +346,12 @@
       </div>
     </section>
 
+    <!-- On-screen keyboard -->
+    <section id="keyboard-card" class="hidden bg-card border border-borderSubtle rounded-2xl p-3 sm:p-4">
+      <p id="finger-hint" class="text-center text-sm font-medium text-accentGreen mb-3" aria-live="polite"></p>
+      <div id="keyboard" class="flex flex-col gap-1.5 max-w-2xl mx-auto font-mono text-xs sm:text-sm"></div>
+    </section>
+
     <!-- Results Summary Card (Hidden until completion) -->
     <section id="results-card" class="hidden bg-card border border-borderSubtle rounded-2xl p-6 sm:p-8 shadow-2xl">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-borderSubtle">
@@ -336,13 +374,15 @@
           </button>
           <button
             id="btn-results-next"
-            onclick="resetTest(true)"
+            onclick="nextText()"
             class="px-5 py-2.5 rounded-xl bg-accentGreen hover:bg-emerald-400 text-bg text-sm font-semibold transition-all active:scale-95 shadow-lg shadow-accentGreen/20"
           >
             New Test
           </button>
         </div>
       </div>
+
+      <p id="lesson-result" class="hidden mt-5 text-base font-medium text-white"></p>
 
       <!-- Primary Metrics Grid -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6">
@@ -438,6 +478,24 @@
       "आज", "कल", "अच्छा", "नया", "बड़ा", "छोटा", "सुंदर", "आसान", "पढ़ना", "लिखना", "सीखना", "चलना"
     ];
 
+    // Lessons for beginners, in learning order
+    const LESSONS = [
+      { title: 'F और J — शुरुआत', tip: 'F और J पर छोटे उभार होते हैं। बाएँ हाथ की तर्जनी F पर, दाएँ की J पर रखें। कीबोर्ड की तरफ़ न देखें।', text: 'fff jjj fff jjj fj fj jf jf ffj jjf fjf jfj fj jf' },
+      { title: 'होम रो — बायाँ हाथ (A S D F)', tip: 'छोटी उंगली A, अनामिका S, मध्यमा D, तर्जनी F पर। हर बटन के बाद उंगली वापस अपनी जगह लाएँ।', text: 'aaa sss ddd fff asdf fdsa sad dad add fad as ads dads' },
+      { title: 'होम रो — दायाँ हाथ (J K L ;)', tip: 'तर्जनी J, मध्यमा K, अनामिका L, छोटी उंगली ; पर। स्पेस अंगूठे से दबाएँ।', text: 'jjj kkk lll ;;; jkl; ;lkj jk kl lj all lad ask flask' },
+      { title: 'होम रो — पूरा (G और H के साथ)', tip: 'G बाईं तर्जनी से, H दाईं तर्जनी से। दबाकर वापस F और J पर आएँ।', text: 'ggg hhh has had gas ash hall half glad flag dash salad' },
+      { title: 'ऊपर की लाइन — E और I', tip: 'E बाईं मध्यमा से, I दाईं मध्यमा से।', text: 'ded kik see like side life idea said hide field alike' },
+      { title: 'ऊपर की लाइन — R और U', tip: 'दोनों तर्जनी उंगलियों से।', text: 'frf juj rug fur ride sure ruler rider fires guide users' },
+      { title: 'ऊपर की लाइन — बाकी अक्षर', tip: 'Q W T Y O P। अपनी होम रो से सीधे ऊपर जाएँ और वापस आएँ।', text: 'we to you top two pot yet quit write quote water power today' },
+      { title: 'नीचे की लाइन — V B N M', tip: 'V और B बाईं तर्जनी से, N और M दाईं तर्जनी से।', text: 'van ban man move name number member seven bring harmony' },
+      { title: 'नीचे की लाइन — Z X C , .', tip: 'Z छोटी उंगली, X अनामिका, C मध्यमा से।', text: 'zoo six cat box can cold, next size, exact. lazy fox, mix.' },
+      { title: 'Capital अक्षर — Shift', tip: 'Shift हमेशा दूसरे हाथ की छोटी उंगली से दबाएँ।', text: 'Ram and Sita live in Delhi. Asha went to Mumbai on Monday.' },
+      { title: 'अंक 1 से 0', tip: 'अंक सबसे ऊपर की लाइन में हैं। उंगली बढ़ाएँ और वापस होम रो पर आएँ।', text: '123 456 789 100 25 7 days 30 pens 2026 5 kg 18 km 90 marks' },
+      { title: 'विराम चिह्न', tip: '? ! " जैसे चिह्नों के लिए Shift चाहिए।', text: 'Hello! How are you? I am fine, thanks. "Yes," she said; let us go.' },
+      { title: 'आख़िरी अभ्यास — पूरे वाक्य', tip: 'पहले सही टाइप करें, रफ़्तार अपने आप बढ़ेगी।', text: 'The quick brown fox jumps over the lazy dog. Practice a little every day, and your speed will grow.' }
+    ];
+    const PASS_ACCURACY = 90;
+
     // =========================================================================
     // 2. APPLICATION STATE
     // =========================================================================
@@ -450,6 +508,8 @@
       units: [],             // on-screen letters: { start, end }
       startedAt: 0,
       sound: false,
+      lesson: 0,
+      passed: [],            // numbers of cleared lessons
       charIndex: 0,
       totalTyped: 0,
       totalErrors: 0,
@@ -533,7 +593,9 @@
     }
 
     function generateText() {
-      if (state.mode === 'test') {
+      if (state.mode === 'learn') {
+        return LESSONS[state.lesson].text;
+      } else if (state.mode === 'test') {
         // Generate enough words for the selected duration
         const wordCount = state.duration === 15 ? 40 : state.duration === 30 ? 75 : state.duration === 60 ? 130 : 260;
         return generateWords(wordCount);
@@ -606,6 +668,7 @@
 
       el.caret.style.transform = `translate(${left}px, ${top + 2}px)`;
       el.caret.style.height = `${height - 4}px`;
+      updateKeyboard();
 
       // Smoothly auto-scroll container if caret moves near bottom
       const container = el.textScrollContainer;
@@ -631,23 +694,15 @@
     function setMode(mode) {
       state.mode = mode;
 
-      if (mode === 'test') {
-        el.btnModeTest.className = 'flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all duration-150 bg-cardHover text-accentGreen shadow-sm';
-        el.btnModePractice.className = 'flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all duration-150 text-gray-400 hover:text-gray-200';
-        el.optionsTest.classList.remove('hidden');
-        el.optionsTest.classList.add('flex');
-        el.optionsPractice.classList.add('hidden');
-        el.optionsPractice.classList.remove('flex');
-        el.statTimeLabel.textContent = 'Time Left';
-      } else {
-        el.btnModePractice.className = 'flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all duration-150 bg-cardHover text-accentGreen shadow-sm';
-        el.btnModeTest.className = 'flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all duration-150 text-gray-400 hover:text-gray-200';
-        el.optionsPractice.classList.remove('hidden');
-        el.optionsPractice.classList.add('flex');
-        el.optionsTest.classList.add('hidden');
-        el.optionsTest.classList.remove('flex');
-        el.statTimeLabel.textContent = 'Elapsed';
+      for (const m of ['learn', 'test', 'practice']) {
+        const on = m === mode;
+        document.getElementById('btn-mode-' + m).className = 'flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all duration-150 ' +
+          (on ? 'bg-cardHover text-accentGreen shadow-sm' : 'text-gray-400 hover:text-gray-200');
+        const options = document.getElementById('options-' + m);
+        options.classList.toggle('hidden', !on);
+        options.classList.toggle('flex', on);
       }
+      el.statTimeLabel.textContent = mode === 'test' ? 'Time Left' : 'Elapsed';
 
       resetTest(true);
     }
@@ -749,7 +804,7 @@
       if (state.isFinished) {
         if (e.key === 'Enter') {
           e.preventDefault();
-          resetTest(true);
+          nextText();
         }
         return;
       }
@@ -818,7 +873,8 @@
 
       const finalWpm = calculateWpm();
       const finalAcc = calculateAccuracy();
-      const isNewBest = saveBestWpm(finalWpm);
+      // Short lesson drills do not count towards Best WPM
+      const isNewBest = state.mode !== 'learn' && saveBestWpm(finalWpm);
 
       // Update live stats one last time
       el.statWpm.textContent = finalWpm;
@@ -839,7 +895,11 @@
         el.newBestBadge.classList.add('hidden');
       }
 
-      if (state.mode === 'test') {
+      showLessonResult(finalAcc);
+
+      if (state.mode === 'learn') {
+        el.resultsSubtitle.textContent = `पाठ ${state.lesson + 1}: ${LESSONS[state.lesson].title}`;
+      } else if (state.mode === 'test') {
         el.resultsSubtitle.textContent = `${state.duration}s Timed Test`;
       } else {
         const catNames = { words: 'Common Words', quotes: 'Motivational Quotes', code: 'Code Snippets', hindi: 'हिन्दी' };
@@ -850,6 +910,7 @@
       el.hiddenInput.blur();
 
       // Swap Arena for Results Card
+      showLessonPanels(false);
       el.typingArena.classList.add('hidden');
       el.resultsCard.classList.remove('hidden');
     }
@@ -874,6 +935,7 @@
 
       // Reset UI
       el.resultsCard.classList.add('hidden');
+      showLessonPanels(true);
       el.typingArena.classList.remove('hidden');
       el.progressBar.style.width = '0%';
       el.statWpm.textContent = '0';
@@ -884,6 +946,137 @@
 
       renderText();
       focusInput();
+    }
+
+    // =========================================================================
+    // LEARN MODE
+    // =========================================================================
+    const KEY_ROWS = ['1234567890', 'qwertyuiop', 'asdfghjkl;\'', 'zxcvbnm,./'];
+    const SHIFTED = { '!': '1', '?': '/', '"': "'", ':': ';' };
+    const FINGERS = {
+      'बाएँ हाथ की छोटी उंगली': '1qaz', 'बाएँ हाथ की अनामिका': '2wsx', 'बाएँ हाथ की मध्यमा': '3edc', 'बाएँ हाथ की तर्जनी': '45rtfgvb',
+      'दाएँ हाथ की तर्जनी': '67yuhjnm', 'दाएँ हाथ की मध्यमा': '8ik,', 'दाएँ हाथ की अनामिका': '9ol.', 'दाएँ हाथ की छोटी उंगली': "0p;/'"
+    };
+
+    function buildKeyboard() {
+      const board = document.getElementById('keyboard');
+      const addKey = (row, id, label, grow = 1) => {
+        const key = document.createElement('div');
+        key.className = 'key' + ('asdfjkl;'.includes(id) ? ' key-home' : '');
+        key.dataset.key = id;
+        key.textContent = label;
+        key.style.flexGrow = grow;
+        row.appendChild(key);
+      };
+      KEY_ROWS.forEach((chars, i) => {
+        const row = document.createElement('div');
+        row.className = 'flex gap-1 sm:gap-1.5';
+        if (i === 3) addKey(row, 'shift-left', '⇧', 1.8);
+        for (const c of chars) addKey(row, c, c.toUpperCase());
+        if (i === 3) addKey(row, 'shift-right', '⇧', 1.8);
+        board.appendChild(row);
+      });
+      const last = document.createElement('div');
+      last.className = 'flex justify-center';
+      addKey(last, ' ', 'Space');
+      last.firstChild.style.maxWidth = '55%';
+      board.appendChild(last);
+
+      const select = document.getElementById('lesson-select');
+      LESSONS.forEach((lesson, i) => select.add(new Option(lesson.title, i)));
+    }
+
+    function updateKeyboard() {
+      if (state.mode !== 'learn') return;
+      document.querySelectorAll('.key-next').forEach(k => k.classList.remove('key-next'));
+      const next = state.text[state.charIndex];
+      const hint = document.getElementById('finger-hint');
+      if (next === undefined) { hint.textContent = ''; return; }
+
+      const shift = next in SHIFTED || next !== next.toLowerCase();
+      const base = SHIFTED[next] || next.toLowerCase();
+      const mark = id => document.querySelector(`.key[data-key="${CSS.escape(id)}"]`)?.classList.add('key-next');
+      mark(base);
+
+      const finger = Object.keys(FINGERS).find(f => FINGERS[f].includes(base));
+      let message = next === ' ' ? 'Space — अंगूठे से दबाएँ' : `"${next}" — ${finger}`;
+      if (shift && finger) {
+        const leftHand = finger.startsWith('बाएँ');
+        mark(leftHand ? 'shift-right' : 'shift-left');
+        message += ` + ${leftHand ? 'दायाँ' : 'बायाँ'} Shift`;
+      }
+      // Tell the learner to fix a mistake before going on
+      if (state.typed !== state.text.slice(0, state.typed.length)) message = 'ग़लती हुई है — Backspace दबाकर ठीक करें';
+      hint.textContent = message;
+    }
+
+    function showLessonPanels(show) {
+      const on = show && state.mode === 'learn';
+      document.getElementById('keyboard-card').classList.toggle('hidden', !on);
+      document.getElementById('lesson-info').classList.toggle('hidden', state.mode !== 'learn');
+      // Hide the stats while learning so the keyboard fits on screen
+      document.getElementById('live-stats').classList.toggle('hidden', state.mode === 'learn');
+      if (state.mode !== 'learn') return;
+      const lesson = LESSONS[state.lesson];
+      document.getElementById('lesson-title').textContent = `पाठ ${state.lesson + 1}/${LESSONS.length}: ${lesson.title}`;
+      document.getElementById('lesson-tip').textContent = lesson.tip;
+    }
+
+    function refreshLessonList() {
+      const select = document.getElementById('lesson-select');
+      [...select.options].forEach((option, i) => {
+        option.textContent = `${state.passed.includes(i) ? '✅ ' : ''}${i + 1}. ${LESSONS[i].title}`;
+      });
+      select.value = state.lesson;
+    }
+
+    function setLesson(index) {
+      state.lesson = index;
+      store('keypulse_lesson', String(index));
+      refreshLessonList();
+      resetTest(true);
+    }
+
+    function loadLessons() {
+      try {
+        const saved = JSON.parse(load('keypulse_passed') || '[]');
+        state.passed = Array.isArray(saved) ? saved : [];
+      } catch (err) {
+        state.passed = [];
+      }
+      const last = parseInt(load('keypulse_lesson'), 10);
+      state.lesson = LESSONS[last] ? last : 0;
+      buildKeyboard();
+      refreshLessonList();
+    }
+
+    function showLessonResult(accuracy) {
+      const box = document.getElementById('lesson-result');
+      const button = document.getElementById('btn-results-next');
+      box.classList.toggle('hidden', state.mode !== 'learn');
+      button.textContent = 'New Test';
+      if (state.mode !== 'learn') return;
+
+      const passed = accuracy >= PASS_ACCURACY;
+      if (passed && !state.passed.includes(state.lesson)) {
+        state.passed.push(state.lesson);
+        store('keypulse_passed', JSON.stringify(state.passed));
+        refreshLessonList();
+      }
+      const isLast = state.lesson === LESSONS.length - 1;
+      box.textContent = !passed
+        ? `Accuracy ${PASS_ACCURACY}% से कम है। धीरे टाइप करके इस पाठ को दोबारा करें।`
+        : isLast ? '🎉 बधाई! आख़िरी पाठ भी पास हो गया। अब Timed Test आज़माएँ।' : '✅ शाबाश! पाठ पास हो गया।';
+      button.textContent = !passed ? 'दोबारा करें' : isLast ? 'Timed Test' : 'अगला पाठ';
+    }
+
+    // Main button on the results card
+    function nextText() {
+      if (state.mode !== 'learn') return resetTest(true);
+      const passed = document.getElementById('btn-results-next').textContent !== 'दोबारा करें';
+      if (!passed) return resetTest(false);
+      if (state.lesson === LESSONS.length - 1) return setMode('test');
+      setLesson(state.lesson + 1);
     }
 
     // =========================================================================
@@ -1011,7 +1204,10 @@
       setSound(load('keypulse_sound') === '1');
       renderHistory();
       loadBestWpm();
-      resetTest(true);
+      loadLessons();
+      // First-time visitors with nothing passed or scored start with the lessons
+      if (!state.bestWpm && !getHistory().length) setMode('learn');
+      else resetTest(true);
     });
   </script>
 </body>

@@ -129,6 +129,28 @@
       border-radius: 6px;
       color: rgb(var(--gray400));
     }
+    .key small { display: block; font-size: 9px; line-height: 1; min-height: 9px; opacity: .7; }
+    .key b { display: block; font-weight: 500; line-height: 1.2; }
+    .minute-btn { padding: 6px 10px; border-radius: 8px; border: 1px solid rgb(var(--borderSubtle)); font-size: 14px; color: rgb(var(--gray400)); }
+    .minute-on { border-color: rgb(var(--accentGreen)); color: rgb(var(--accentGreen)); }
+    /* compact layout so text, keyboard and hands fit together */
+    body.learning #live-stats > div { padding-top: 6px; padding-bottom: 6px; }
+    body.learning #live-stats > div > span:last-child { font-size: 20px; line-height: 1.2; }
+    body.learning #text-scroll-container { min-height: 104px; max-height: 120px; padding-top: 16px; padding-bottom: 16px; }
+    /* laptop: keep the typing text and the keyboard with hands on one screen */
+    @media (min-width: 900px) {
+      body.learning header { padding-top: 10px; padding-bottom: 6px; }
+      body.learning main { padding-top: 4px; gap: 8px; justify-content: flex-start; }
+      body.learning main > section { padding-top: 6px; padding-bottom: 6px; }
+      body.learning main > #typing-arena { padding: 0; }
+      body.learning #lesson-info { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+      body.learning #lesson-info p { margin: 0; }
+      body.learning #live-stats > div { flex-direction: row; align-items: center; justify-content: space-between; padding-top: 4px; padding-bottom: 4px; }
+      body.learning #live-stats > div > span { margin: 0; }
+      body.learning #text-scroll-container { min-height: 76px; max-height: 84px; padding-top: 10px; padding-bottom: 10px; }
+      body.learning #text-scroll-container + div { padding-top: 6px; padding-bottom: 6px; }
+      body.learning .key { height: 30px; }
+    }
     .key-home { border-bottom: 3px solid rgb(var(--gray500)); }
     .key-next {
       background: rgb(var(--accentGreen));
@@ -182,9 +204,6 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
-    <button id="btn-sound" type="button" onclick="toggleSound()" class="bg-card border border-borderSubtle px-3 py-2 rounded-xl text-sm"></button>
-    <button id="btn-theme" type="button" onclick="toggleTheme()" class="bg-card border border-borderSubtle px-3 py-2 rounded-xl text-sm"></button>
-
     <!-- Best WPM Badge -->
     <div class="flex items-center gap-2 bg-card border border-borderSubtle px-3.5 py-2 rounded-xl">
       <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-400" viewBox="0 0 20 20" fill="currentColor">
@@ -193,6 +212,7 @@
       <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Best WPM:</span>
       <span id="header-best-wpm" class="text-sm font-mono font-semibold text-white">0</span>
     </div>
+    <button id="btn-menu" type="button" onclick="openMenu()" class="bg-card border border-borderSubtle px-3.5 py-2 rounded-xl text-lg leading-none text-white" aria-label="मेनू">⋮</button>
     </div>
   </header>
 
@@ -218,9 +238,16 @@
       <div class="hidden md:block h-6 w-px bg-borderSubtle"></div>
 
       <!-- Sub-options: Lessons -->
-      <div id="options-learn" class="hidden items-center gap-2 w-full md:w-auto justify-center md:justify-end">
+      <div id="options-learn" class="hidden flex-wrap items-center gap-2 w-full md:w-auto justify-center md:justify-end">
+        <select id="course-select" onchange="setCourse(this.value)" aria-label="Course" class="bg-bg text-gray-200 border border-borderSubtle rounded-lg px-2 py-1.5 text-sm">
+          <option value="en">English</option>
+          <option value="hi">हिन्दी (InScript)</option>
+        </select>
         <label for="lesson-select" class="text-xs text-gray-500">पाठ:</label>
-        <select id="lesson-select" onchange="setLesson(+this.value)" class="min-w-0 bg-bg text-gray-200 border border-borderSubtle rounded-lg px-3 py-1.5 text-sm"></select>
+        <select id="lesson-select" onchange="setLesson(+this.value)" class="min-w-0 max-w-[14rem] bg-bg text-gray-200 border border-borderSubtle rounded-lg px-3 py-1.5 text-sm"></select>
+        <button type="button" data-minutes="2" onclick="setMinutes(2)" class="minute-btn">2m</button>
+        <button type="button" data-minutes="3" onclick="setMinutes(3)" class="minute-btn">3m</button>
+        <button type="button" data-minutes="5" onclick="setMinutes(5)" class="minute-btn">5m</button>
       </div>
 
       <!-- Sub-options: Timed Durations -->
@@ -229,7 +256,7 @@
         <button data-duration="15" onclick="setDuration(15)" class="duration-btn px-3.5 py-1.5 rounded-lg text-sm font-mono font-medium transition-all text-gray-400 hover:text-white hover:bg-cardHover">15s</button>
         <button data-duration="30" onclick="setDuration(30)" class="duration-btn px-3.5 py-1.5 rounded-lg text-sm font-mono font-medium transition-all bg-accentGreen/15 text-accentGreen border border-accentGreen/30">30s</button>
         <button data-duration="60" onclick="setDuration(60)" class="duration-btn px-3.5 py-1.5 rounded-lg text-sm font-mono font-medium transition-all text-gray-400 hover:text-white hover:bg-cardHover">60s</button>
-        <button data-duration="120" onclick="setDuration(120)" class="duration-btn px-3.5 py-1.5 rounded-lg text-sm font-mono font-medium transition-all text-gray-400 hover:text-white hover:bg-cardHover">120s</button>
+        <button data-duration="180" onclick="setDuration(180)" class="duration-btn px-3.5 py-1.5 rounded-lg text-sm font-mono font-medium transition-all text-gray-400 hover:text-white hover:bg-cardHover">180s</button>
       </div>
 
       <!-- Sub-options: Practice Categories -->
@@ -348,8 +375,11 @@
 
     <!-- On-screen keyboard -->
     <section id="keyboard-card" class="hidden bg-card border border-borderSubtle rounded-2xl p-3 sm:p-4">
-      <p id="finger-hint" class="text-center text-sm font-medium text-accentGreen mb-3" aria-live="polite"></p>
-      <div id="keyboard" class="flex flex-col gap-1.5 max-w-2xl mx-auto font-mono text-xs sm:text-sm"></div>
+      <p id="type-warning" class="text-center text-sm font-medium text-accentRed min-h-[1.25rem] mb-1" aria-live="polite"></p>
+      <div class="relative max-w-2xl mx-auto pb-24">
+        <div id="keyboard" class="flex flex-col gap-1.5 font-mono text-xs sm:text-sm"></div>
+        <svg id="hands" class="absolute inset-0 w-full h-full pointer-events-none overflow-visible" aria-hidden="true"></svg>
+      </div>
     </section>
 
     <!-- Results Summary Card (Hidden until completion) -->
@@ -421,16 +451,64 @@
       </div>
     </section>
 
-    <!-- Recent Results -->
-    <section id="history-card" class="hidden bg-card border border-borderSubtle rounded-2xl p-5">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-sm font-semibold text-white">Recent Results</h2>
-        <button type="button" onclick="clearHistory()" class="text-xs text-gray-400 hover:text-accentRed">Clear</button>
-      </div>
-      <ul id="history-list" class="text-sm font-mono text-gray-300 divide-y divide-borderSubtle"></ul>
-    </section>
-
   </main>
+
+  <!-- Side menu -->
+  <div id="side-menu" class="hidden fixed inset-0 z-40 flex justify-end" style="background: rgb(0 0 0 / 0.6)" onclick="if (event.target === this) closeMenu()">
+    <aside class="w-full max-w-xs h-full overflow-y-auto bg-card border-l border-borderSubtle p-4 text-sm text-gray-300 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-semibold text-white">मेनू</h2>
+        <button type="button" onclick="closeMenu()" class="px-2 text-gray-400" aria-label="बंद करें">✕</button>
+      </div>
+      <button id="btn-profile" type="button" onclick="openProfile()" class="w-full text-left border border-borderSubtle px-3 py-2 rounded-xl">👤 Login</button>
+      <label class="flex items-center justify-between border border-borderSubtle px-3 py-2 rounded-xl">
+        <span>🌐 भाषा</span>
+        <select id="lang-select" onchange="setLanguage(this.value)" class="bg-bg text-gray-200 border border-borderSubtle rounded-lg px-2 py-1">
+          <option value="hi">हिन्दी</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+      <button id="btn-theme" type="button" onclick="toggleTheme()" class="w-full text-left border border-borderSubtle px-3 py-2 rounded-xl"></button>
+      <button id="btn-sound" type="button" onclick="toggleSound()" class="w-full text-left border border-borderSubtle px-3 py-2 rounded-xl"></button>
+      <h3 class="pt-2 font-semibold text-white">पिछले results</h3>
+      <p id="history-empty" class="text-gray-500">अभी कोई result नहीं है।</p>
+      <ul id="history-list" class="font-mono divide-y divide-borderSubtle"></ul>
+    </aside>
+  </div>
+
+  <!-- Profile / login box -->
+  <div id="profile-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgb(0 0 0 / 0.6)">
+    <div role="dialog" aria-modal="true" aria-labelledby="profile-heading" class="w-full max-w-sm max-h-full overflow-y-auto bg-card border border-borderSubtle rounded-2xl p-5 text-sm text-gray-300">
+      <div class="flex items-center justify-between mb-3">
+        <h2 id="profile-heading" class="text-base font-semibold text-white">प्रोफ़ाइल</h2>
+        <button type="button" onclick="closeProfile()" class="px-2 text-gray-400" aria-label="बंद करें">✕</button>
+      </div>
+
+      <form id="login-phone" onsubmit="makeCode(event)" class="space-y-3">
+        <input id="in-name" type="text" maxlength="30" placeholder="आपका नाम" class="w-full bg-bg text-white border border-borderSubtle rounded-lg px-3 py-2">
+        <input id="in-phone" type="tel" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" class="w-full bg-bg text-white border border-borderSubtle rounded-lg px-3 py-2">
+        <button type="submit" class="w-full bg-accentGreen text-bg font-semibold rounded-lg py-2">कोड बनाएँ</button>
+      </form>
+
+      <form id="login-code" onsubmit="checkCode(event)" class="hidden space-y-3">
+        <p>आपका login link:</p>
+        <p id="login-link" class="break-all font-mono text-accentGreen bg-bg border border-borderSubtle rounded-lg p-2 select-all"></p>
+        <button type="button" id="btn-copy" onclick="copyLink()" class="w-full border border-borderSubtle rounded-lg py-2">📋 Copy करें</button>
+        <input id="in-link" type="text" autocomplete="off" placeholder="link यहाँ paste करें" class="w-full bg-bg text-white border border-borderSubtle rounded-lg px-3 py-2">
+        <button type="submit" class="w-full bg-accentGreen text-bg font-semibold rounded-lg py-2">Login करें</button>
+      </form>
+
+      <div id="login-done" class="hidden space-y-3">
+        <p id="profile-info" class="text-base text-white"></p>
+        <p id="profile-stats"></p>
+        <button type="button" onclick="logout()" class="w-full border border-borderSubtle rounded-lg py-2">Logout</button>
+        <button type="button" onclick="deleteProfile()" class="w-full text-accentRed rounded-lg py-2">प्रोफ़ाइल हटाएँ</button>
+      </div>
+
+      <p id="login-error" class="text-accentRed mt-3" role="alert"></p>
+      <p class="text-xs text-gray-500 mt-3">नंबर और प्रगति सिर्फ़ इसी browser में रहते हैं, कहीं भेजे नहीं जाते। यह नंबर की जाँच (OTP) या सुरक्षा नहीं है।</p>
+    </div>
+  </div>
 
   <!-- Minimal Footer -->
   <footer class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-5 text-center text-xs text-gray-600">
@@ -442,6 +520,10 @@
     // =========================================================================
     // 1. CONTENT BANKS (Words, Quotes, Code Snippets)
     // =========================================================================
+    let LANG = 'hi';
+    try { if (localStorage.getItem('keypulse_lang') === 'en') LANG = 'en'; } catch (err) {}
+    const t = (hi, en) => LANG === 'en' ? en : hi;
+
     const COMMON_WORDS = [
       "the", "be", "to", "of", "and", "a", "in", "that", "have", "it", "for", "not", "on", "with",
       "he", "as", "you", "do", "at", "this", "but", "his", "by", "from", "they", "we", "say", "her",
@@ -455,53 +537,43 @@
       "keyboard", "screen", "window", "light", "energy", "future", "mind", "skill", "practice", "flow"
     ];
 
+    const HARD_WORDS = [
+      "rhythm", "necessary", "accommodate", "questionnaire", "conscientious", "maintenance", "privilege", "occurrence",
+      "entrepreneur", "bureaucracy", "acquaintance", "hierarchy", "miscellaneous", "pronunciation", "surveillance",
+      "guarantee", "schedule", "thorough", "rhetoric", "synchronize", "exaggerate", "liaison", "parallel", "psychology",
+      "architecture", "extraordinary", "simultaneously", "responsibility", "approximately", "communication",
+      "jeopardize", "vocabulary", "knowledge", "unprecedented", "circumstance", "perseverance", "quarterly", "zealous"
+    ];
+
     const MOTIVATIONAL_QUOTES = [
-      "The secret of getting ahead is getting started. Break your complex overwhelming tasks into small manageable tasks, and then start on the first one.",
-      "Success is not final, failure is not fatal: it is the courage to continue that counts. Keep moving forward one keystroke at a time.",
-      "Quality is not an act, it is a habit. What you do every single day matters far more than what you do once in a while.",
-      "Simplicity is the ultimate sophistication. Focus on removing the unnecessary until only what truly matters remains.",
-      "Do not wait for the perfect moment. Take the moment you have right now and make it remarkable through consistent effort.",
-      "Every expert was once a beginner who refused to give up. Precision builds speed, and patience builds mastery."
+      "On 14 March, the team's 3-step plan (research, build, test) was approved; however, the budget of $2,450 wasn't released until the 27th.",
+      "\"Are you sure?\" she asked. \"Absolutely!\" he replied, \"I've checked all 1,286 entries twice, and only 9 of them need a correction.\"",
+      "Perseverance isn't glamorous: it's the quiet, repetitive work of correcting small mistakes, again and again, until accuracy becomes second nature.",
+      "Invoice #4071 totals Rs. 18,960 (including 18% tax); please pay by 05/02 to avoid a late fee of 2.5% per month.",
+      "Although the schedule was extraordinarily tight, we accommodated every request, synchronized our calendars, and delivered the questionnaire on time."
     ];
 
     const CODE_SNIPPETS = [
-      "const fetchData = async (url) => { const res = await fetch(url); if (!res.ok) throw new Error('Failed'); return res.json(); };",
+      "const fetchData = async (url) => { const res = await fetch(url); if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.json(); };",
       "function debounce(fn, delay = 300) { let timer; return (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), delay); }; }",
-      "const numbers = [1, 2, 3, 4, 5]; const doubled = numbers.filter(n => n % 2 === 0).map(n => n * 2); console.log(doubled);",
-      "def binary_search(arr, target): low, high = 0, len(arr) - 1; return (low + high) // 2 if target in arr else -1",
-      "document.querySelectorAll('.btn').forEach(btn => btn.addEventListener('click', (e) => e.target.classList.toggle('active')));"
+      "const total = cart.filter(i => i.qty > 0 && !i.isFree).reduce((sum, { price, qty }) => sum + price * qty, 0).toFixed(2);",
+      "squares = {n: n ** 2 for n in range(1, 21) if n % 3 == 0 or n % 7 == 0}; print(f\"Total: {sum(squares.values()):,}\")",
+      "if ((x >= 10 && y !== null) || !arr?.length) { map[key] = (map[key] ?? 0) + 1; } else { delete map[key]; }"
     ];
 
     const HINDI_WORDS = [
-      "घर", "पानी", "काम", "नाम", "दिन", "रात", "समय", "लोग", "बात", "हाथ", "देश", "शहर",
-      "गाँव", "किताब", "स्कूल", "दोस्त", "परिवार", "खाना", "रास्ता", "सपना", "मेहनत", "सफलता",
-      "आज", "कल", "अच्छा", "नया", "बड़ा", "छोटा", "सुंदर", "आसान", "पढ़ना", "लिखना", "सीखना", "चलना"
+      "परिश्रम", "आत्मविश्वास", "स्वतंत्रता", "विद्यार्थी", "प्रौद्योगिकी", "उत्तरदायित्व", "संविधान", "अंतर्राष्ट्रीय",
+      "प्रतियोगिता", "वातावरण", "स्वास्थ्य", "शिक्षा", "विज्ञान", "संस्कृति", "प्रकृति", "अनुशासन", "व्यक्तित्व",
+      "आवश्यकता", "महत्वपूर्ण", "दृष्टिकोण", "श्रद्धा", "क्षमता", "ज्ञान", "त्योहार", "राष्ट्रीय", "कार्यक्रम",
+      "सार्वजनिक", "निष्कर्ष", "प्रयत्न", "संघर्ष"
     ];
-
-    // Lessons for beginners, in learning order
-    const LESSONS = [
-      { title: 'F और J — शुरुआत', tip: 'F और J पर छोटे उभार होते हैं। बाएँ हाथ की तर्जनी F पर, दाएँ की J पर रखें। कीबोर्ड की तरफ़ न देखें।', text: 'fff jjj fff jjj fj fj jf jf ffj jjf fjf jfj fj jf' },
-      { title: 'होम रो — बायाँ हाथ (A S D F)', tip: 'छोटी उंगली A, अनामिका S, मध्यमा D, तर्जनी F पर। हर बटन के बाद उंगली वापस अपनी जगह लाएँ।', text: 'aaa sss ddd fff asdf fdsa sad dad add fad as ads dads' },
-      { title: 'होम रो — दायाँ हाथ (J K L ;)', tip: 'तर्जनी J, मध्यमा K, अनामिका L, छोटी उंगली ; पर। स्पेस अंगूठे से दबाएँ।', text: 'jjj kkk lll ;;; jkl; ;lkj jk kl lj all lad ask flask' },
-      { title: 'होम रो — पूरा (G और H के साथ)', tip: 'G बाईं तर्जनी से, H दाईं तर्जनी से। दबाकर वापस F और J पर आएँ।', text: 'ggg hhh has had gas ash hall half glad flag dash salad' },
-      { title: 'ऊपर की लाइन — E और I', tip: 'E बाईं मध्यमा से, I दाईं मध्यमा से।', text: 'ded kik see like side life idea said hide field alike' },
-      { title: 'ऊपर की लाइन — R और U', tip: 'दोनों तर्जनी उंगलियों से।', text: 'frf juj rug fur ride sure ruler rider fires guide users' },
-      { title: 'ऊपर की लाइन — बाकी अक्षर', tip: 'Q W T Y O P। अपनी होम रो से सीधे ऊपर जाएँ और वापस आएँ।', text: 'we to you top two pot yet quit write quote water power today' },
-      { title: 'नीचे की लाइन — V B N M', tip: 'V और B बाईं तर्जनी से, N और M दाईं तर्जनी से।', text: 'van ban man move name number member seven bring harmony' },
-      { title: 'नीचे की लाइन — Z X C , .', tip: 'Z छोटी उंगली, X अनामिका, C मध्यमा से।', text: 'zoo six cat box can cold, next size, exact. lazy fox, mix.' },
-      { title: 'Capital अक्षर — Shift', tip: 'Shift हमेशा दूसरे हाथ की छोटी उंगली से दबाएँ।', text: 'Ram and Sita live in Delhi. Asha went to Mumbai on Monday.' },
-      { title: 'अंक 1 से 0', tip: 'अंक सबसे ऊपर की लाइन में हैं। उंगली बढ़ाएँ और वापस होम रो पर आएँ।', text: '123 456 789 100 25 7 days 30 pens 2026 5 kg 18 km 90 marks' },
-      { title: 'विराम चिह्न', tip: '? ! " जैसे चिह्नों के लिए Shift चाहिए।', text: 'Hello! How are you? I am fine, thanks. "Yes," she said; let us go.' },
-      { title: 'आख़िरी अभ्यास — पूरे वाक्य', tip: 'पहले सही टाइप करें, रफ़्तार अपने आप बढ़ेगी।', text: 'The quick brown fox jumps over the lazy dog. Practice a little every day, and your speed will grow.' }
-    ];
-    const PASS_ACCURACY = 90;
 
     // =========================================================================
     // 2. APPLICATION STATE
     // =========================================================================
     const state = {
       mode: 'test',          // 'test' | 'practice'
-      duration: 30,          // 15 | 30 | 60 | 120
+      duration: 30,          // 15 | 30 | 60 | 180
       category: 'words',     // 'words' | 'quotes' | 'code' | 'hindi'
       text: '',
       typed: '',
@@ -509,7 +581,12 @@
       startedAt: 0,
       sound: false,
       lesson: 0,
-      passed: [],            // numbers of cleared lessons
+      course: 'en',          // lessons: 'en' or 'hi'
+      minutes: 2,            // lesson timer
+      progress: {},
+      weak: {},              // mistakes per character, per course
+      marks: [],
+      sentence: 0,
       charIndex: 0,
       totalTyped: 0,
       totalErrors: 0,
@@ -558,7 +635,7 @@
     // =========================================================================
     function loadBestWpm() {
       try {
-        const saved = localStorage.getItem('keypulse_best_wpm');
+        const saved = localStorage.getItem(userKey('keypulse_best_wpm'));
         state.bestWpm = saved ? parseInt(saved, 10) || 0 : 0;
       } catch (err) {
         state.bestWpm = 0;
@@ -571,7 +648,7 @@
         state.bestWpm = wpm;
         el.headerBestWpm.textContent = state.bestWpm;
         try {
-          localStorage.setItem('keypulse_best_wpm', String(wpm));
+          localStorage.setItem(userKey('keypulse_best_wpm'), String(wpm));
         } catch (err) {
           // Ignore storage quota / privacy mode errors
         }
@@ -594,16 +671,16 @@
 
     function generateText() {
       if (state.mode === 'learn') {
-        return LESSONS[state.lesson].text;
+        return newLessonText();
       } else if (state.mode === 'test') {
         // Generate enough words for the selected duration
-        const wordCount = state.duration === 15 ? 40 : state.duration === 30 ? 75 : state.duration === 60 ? 130 : 260;
+        const wordCount = state.duration === 15 ? 40 : state.duration === 30 ? 75 : state.duration === 60 ? 130 : 380;
         return generateWords(wordCount);
       } else {
         if (state.category === 'hindi') {
-          return generateWords(20, HINDI_WORDS);
+          return generateWords(30, HINDI_WORDS);
         } else if (state.category === 'words') {
-          return generateWords(30);
+          return generateWords(50, HARD_WORDS);
         } else if (state.category === 'quotes') {
           return MOTIVATIONAL_QUOTES[Math.floor(Math.random() * MOTIVATIONAL_QUOTES.length)];
         } else {
@@ -702,7 +779,7 @@
         options.classList.toggle('hidden', !on);
         options.classList.toggle('flex', on);
       }
-      el.statTimeLabel.textContent = mode === 'test' ? 'Time Left' : 'Elapsed';
+      el.statTimeLabel.textContent = mode !== 'practice' ? t('बचा समय', 'Time Left') : t('बीता समय', 'Elapsed');
 
       resetTest(true);
     }
@@ -744,13 +821,13 @@
     function tick() {
       state.timeElapsed = (performance.now() - state.startedAt) / 1000;
 
-      if (state.mode === 'test') {
-        state.timeElapsed = Math.min(state.timeElapsed, state.duration);
-        state.timeLeft = Math.ceil(state.duration - state.timeElapsed);
-        el.statTime.textContent = `${state.timeLeft}s`;
-        el.progressBar.style.width = `${(state.timeElapsed / state.duration) * 100}%`;
+      if (isTimed()) {
+        state.timeElapsed = Math.min(state.timeElapsed, limit());
+        state.timeLeft = Math.ceil(limit() - state.timeElapsed);
+        el.statTime.textContent = state.mode === 'learn' ? clock(state.timeLeft) : `${state.timeLeft}s`;
+        el.progressBar.style.width = `${(state.timeElapsed / limit()) * 100}%`;
 
-        if (state.timeElapsed >= state.duration) {
+        if (state.timeElapsed >= limit()) {
           finishSession();
           return;
         }
@@ -790,6 +867,16 @@
     // 8. TYPING HANDLER
     // =========================================================================
     function handleKeydown(e) {
+      if (!document.getElementById('side-menu').classList.contains('hidden')) {
+        if (e.key === 'Escape') closeMenu();
+        return;
+      }
+
+      if (!document.getElementById('profile-modal').classList.contains('hidden')) {
+        if (e.key === 'Escape') closeProfile();
+        return;
+      }
+
       // Global Escape shortcut to restart immediately
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -814,7 +901,16 @@
 
       // Focus input if user starts typing while blurred
       if (document.activeElement !== el.hiddenInput) {
+        if (e.target.tagName === 'SELECT') return;
         focusInput();
+      }
+
+      const pair = INSCRIPT[CODE_KEYS[e.code]];
+      // Latin letters only: a real Hindi keyboard already sends Devanagari
+      if (state.mode === 'learn' && state.course === 'hi' && pair && !e.altKey && /^[\x21-\x7e]$/.test(e.key)) {
+        e.preventDefault();
+        el.hiddenInput.value += pair[e.shiftKey ? 1 : 0];
+        handleInput();
       }
     }
 
@@ -836,6 +932,11 @@
         if (value[i] !== state.text[i]) {
           state.totalErrors += 1;
           wrong = true;
+          const expected = state.text[i];
+          if (state.mode === 'learn' && expected !== ' ') {
+            const counts = state.weak[state.course] || (state.weak[state.course] = {});
+            counts[expected] = (counts[expected] || 0) + 1;
+          }
         }
       }
 
@@ -845,8 +946,11 @@
       if (value.length > same) playClick(wrong);
 
       // Timed test: add more words so fast typists never run out
-      if (state.mode === 'test' && state.text.length - value.length < 60) {
-        state.text += ' ' + generateWords(40);
+      const lookahead = state.mode === 'learn' ? 30 : 60;
+      if (isTimed() && state.text.length - value.length < lookahead) {
+        state.text += ' ';
+        const more = state.mode === 'learn' ? lessonChunk() : generateWords(40);
+        state.text += more;
         const scroll = el.textScrollContainer.scrollTop;
         renderText();
         el.textScrollContainer.scrollTop = scroll;
@@ -895,18 +999,12 @@
         el.newBestBadge.classList.add('hidden');
       }
 
-      showLessonResult(finalAcc);
+      showLessonResult(finalAcc, finalWpm);
 
-      if (state.mode === 'learn') {
-        el.resultsSubtitle.textContent = `पाठ ${state.lesson + 1}: ${LESSONS[state.lesson].title}`;
-      } else if (state.mode === 'test') {
-        el.resultsSubtitle.textContent = `${state.duration}s Timed Test`;
-      } else {
-        const catNames = { words: 'Common Words', quotes: 'Motivational Quotes', code: 'Code Snippets', hindi: 'हिन्दी' };
-        el.resultsSubtitle.textContent = `Practice Mode • ${catNames[state.category]} (${Math.round(state.timeElapsed)}s)`;
-      }
+      const info = { mode: state.mode, course: state.course, lesson: state.lesson, duration: state.duration, category: state.category, secs: Math.round(state.timeElapsed) };
+      el.resultsSubtitle.textContent = describeResult(info);
 
-      addHistory(finalWpm, finalAcc, el.resultsSubtitle.textContent);
+      addHistory(finalWpm, finalAcc, info);
       el.hiddenInput.blur();
 
       // Swap Arena for Results Card
@@ -941,7 +1039,7 @@
       el.statWpm.textContent = '0';
       el.statAccuracy.textContent = '100%';
       el.statErrors.textContent = '0';
-      el.statTime.textContent = state.mode === 'test' ? `${state.duration}s` : '0s';
+      el.statTime.textContent = state.mode === 'learn' ? clock(limit()) : state.mode === 'test' ? `${state.duration}s` : '0s';
       el.caret.classList.add('caret-blink');
 
       renderText();
@@ -951,131 +1049,334 @@
     // =========================================================================
     // LEARN MODE
     // =========================================================================
-    const KEY_ROWS = ['1234567890', 'qwertyuiop', 'asdfghjkl;\'', 'zxcvbnm,./'];
-    const SHIFTED = { '!': '1', '?': '/', '"': "'", ':': ';' };
-    const FINGERS = {
-      'बाएँ हाथ की छोटी उंगली': '1qaz', 'बाएँ हाथ की अनामिका': '2wsx', 'बाएँ हाथ की मध्यमा': '3edc', 'बाएँ हाथ की तर्जनी': '45rtfgvb',
-      'दाएँ हाथ की तर्जनी': '67yuhjnm', 'दाएँ हाथ की मध्यमा': '8ik,', 'दाएँ हाथ की अनामिका': '9ol.', 'दाएँ हाथ की छोटी उंगली': "0p;/'"
+    // Each lesson: [Hindi title, English title, new-key drill, words, sentences]
+    const COURSES = {
+      en: [
+        ['F और J', 'F and J', 'fff jjj fj jf ffj jjf fjf jfj', '', []],
+        ['D और K', 'D and K', 'ddd kkk dk kd fdk jkd dkfj kjdf', '', []],
+        ['S और L', 'S and L', 'sss lll sl ls sdf lkj fsl jls', '', []],
+        ['A और ;', 'A and ;', 'aaa ;;; a; ;a asdf ;lkj', 'ask dad sad lad fall flask salad', ['a sad lad asks dad;', 'all fall; dad asks a lass;']],
+        ['G और H', 'G and H', 'ggg hhh gh hg fgf jhj', 'has had gas hall half glad flag dash gash shall', ['a glad lad has a flag;', 'dad had half a salad;']],
+        ['होम रो अभ्यास', 'Home row review', 'asdfg hjkl; fghj dksl', 'ash lash sash gala alfalfa flash glass halls', ['a lass shall add a dash; dad has a flask;', 'ask a glad lad; all has had a fall;']],
+        ['E और I', 'E and I', 'ded kik ei ie eee iii', 'see like side life idea said hide field alike shield', ['she likes his field;', 'he said his life is safe;']],
+        ['R और U', 'R and U', 'frf juj ru ur rrr uuu', 'rug fur ride sure ruler rider fires guide users', ['a rider is sure;', 'a ruler guides her fish;']],
+        ['T और Y', 'T and Y', 'ftf jyj ty yt ttt yyy', 'yet try they that stay duty dirty thirty style', ['they stay at the lake;', 'try that style at last;']],
+        ['W और O', 'W and O', 'sws lol wo ow www ooo', 'work word would world yellow follow hollow willow', ['we would follow you to work;', 'hello world; the road is wide;']],
+        ['Q और P', 'Q and P', 'aqa ;p; qp pq qqq ppp', 'quit quite quiet paper power prior equip quarter', ['put the paper aside quietly;', 'the pupil quit quietly;']],
+        ['ऊपर की लाइन अभ्यास', 'Top row review', 'qwert yuiop wert uiop', 'property territory typewriter pretty require equity report poetry', ['we require a proper typewriter for the report;', 'the reporter wrote poetry at the quiet hut;']],
+        ['V और M', 'V and M', 'fvf jmj vm mv vvv mmm', 'move movie vivid motive improve method ever time', ['we moved the sofa for a while;', 'we improve the movie every time;']],
+        ['B और N', 'B and N', 'fbf jnj bn nb bbb nnn', 'bring number banner ribbon nobody bargain brown', ['nobody will bring a brown ribbon;', 'begin with a new number tonight;']],
+        ['C और ,', 'C and comma', 'dcd k,k cc ,, c, ,c', 'cold accept success circle concern include cricket', ['nice, clean, and correct work;', 'once, twice, and then accept success;']],
+        ['X और .', 'X and period', 'sxs l.l xx .. x. .x', 'six box next exact expert explain extra texture', ['the expert can explain it. relax.', 'fix the next six boxes. exit now.']],
+        ['Z और /', 'Z and slash', 'aza ;/; zz // z/ /z', 'zero zone size lazy crazy dozen puzzle wizard horizon', ['the lazy wizard solved a dozen puzzles.', 'choose and/or size zero.']],
+        ['सारे अक्षर', 'All letters', 'qaz wsx edc rfv tgb yhn ujm', 'quickly frozen jumping exactly boxing justify lavender', ['the quick brown fox jumps over the lazy dog.', 'pack my box with five dozen liquor jugs.', 'how vexingly quick daft zebras jump.']],
+        ['Capital अक्षर', 'Capital letters', 'Aa Ss Dd Ff Jj Kk Ll Pp', 'Delhi Mumbai India Monday April Ravi Asha Ganga', ['Ravi and Asha live in New Delhi.', 'The Ganga is a long river in India.', 'On Monday, Meera will fly to Chennai.']],
+        ['अंक 1 से 5', 'Numbers 1 to 5', '111 222 333 444 555 12 345', '12 23 34 45 51 123 2345 54321', ['we have 12 pens, 3 bags and 45 books.', 'call 5 of them at 2 or 4.']],
+        ['अंक 6 से 0', 'Numbers 6 to 0', '666 777 888 999 000 67 890', '67 78 89 90 100 607 1980 2026', ['the 9 buses carry 670 people.', 'in 2026 we need 80 more chairs.']],
+        ['अंक और वाक्य', 'Numbers in sentences', '10 25 50 75 100 1947 2000', '365 24 60 1024 9800 4567', ['India became free on 15 August 1947.', 'A year has 365 days, or 8760 hours.', 'Room 204 is 36 steps from gate 7.']],
+        ['विराम चिह्न', 'Punctuation', '.. ,, ?? !! a. b, c? d!', 'Stop! Why? Yes, sir. Oh! Now? Go, now.', ['Where are you going? Wait for me!', 'Well, I am ready. Are you? Great!']],
+        ['Quotes और ; :', 'Quotes, colons', ':: ;; "a" \'b\' c: d;', 'it\'s don\'t can\'t we\'re "yes" "no"', ['She said, "Don\'t worry; it\'s fine."', 'Remember this: practice isn\'t optional.']],
+        ['कठिन शब्द', 'Difficult words', 'tion sion ough ious ance', 'necessary accommodate privilege occurrence schedule thorough guarantee rhythm knowledge', ['It is necessary to accommodate the new schedule.', 'Thorough knowledge guarantees better performance.']],
+        ['Paragraph 1', 'Paragraph 1', 'the and for with that this', '', ['Typing is a skill that improves with daily practice. Keep your back straight and your eyes on the screen.', 'Do not hurry at the start. Speed comes on its own when your fingers know where every key is.']],
+        ['Paragraph 2', 'Paragraph 2', 'ing ment able ness ful', '', ['A computer is now part of almost every office. People who type well finish their work sooner and make fewer mistakes.', 'Practice for a few minutes each day instead of many hours once a week.']],
+        ['Paragraph 3', 'Paragraph 3', '12 34 56 78 90 ? ! , .', '', ['The meeting starts at 10:30 on 25 March. Please bring 2 copies of the report, your notes and a pen.', 'Can we finish 40 pages by 5? Yes, if all 8 of us help!']],
+        ['आख़िरी परीक्षा', 'Final challenge', 'Aa Qz Xp ;: "\' ?! 19 80', '', ['"Success," he said, "depends on 3 things: patience, practice and focus." Do you agree?', 'By 2030, many jobs will expect quick, accurate typing; isn\'t it wise to begin today?']]
+      ],
+      hi: [
+        ['र और क', 'Ra and Ka', 'रर कक रक कर ररक ककर', 'कर रक करक', []],
+        ['त और च', 'Ta and Cha', 'तत चच तच चत', 'तक चर कत रत करतक', ['कर तक रक']],
+        ['प और ट', 'Pa and Tta', 'पप टट पट टप', 'पर पट चट टप कपट चटक रपट', ['चटपट कर', 'टप टप टपक']],
+        ['ि और ु मात्रा', 'Matra i and u', 'कि कु ति तु पि पु', 'पुत तिर पुर रुक कुटिर रुचि चुप', ['रुक कर चुप चुप', 'कुटिर पर रुक']],
+        ['े और ् (हलंत)', 'Matra e and halant', 'के रे ते पे क्र प्र त्र', 'रेत पेट तेरे पत्र क्रिकेट प्रति चक्कर', ['तेरे पत्र पर टिकट', 'पेट पर रेत']],
+        ['ो मात्रा', 'Matra o', 'को रो तो पो चो टो', 'रोक तोप चोर पोत रोको कोट टोप', ['चोर को रोको', 'कोट पर टोप']],
+        ['ा और ी मात्रा', 'Matra aa and ii', 'का की रा री ता ती पा पी', 'काका काकी रीत पीता चाची पपीता तारा', ['काका का पपीता पका', 'चाची चाट पर']],
+        ['ू और ह', 'Matra uu and Ha', 'हा ही हू कू रू तू', 'हार रूप चूहा रूह हीरा कूटो', ['चूहा चुप रहा', 'हीरा पर रहा']],
+        ['ग और द', 'Ga and Da', 'गा गी दा दी गद दग', 'गीत दादा दीदी गाद गिरा दाग गाहक', ['दादा गीत गाता', 'दीदी का दाग गहरा']],
+        ['ब, ज और ड', 'Ba, Ja and Dda', 'बा जा डा बी जी डी', 'बाजा डाक जग बाग जीत डिब्बा', ['बाग का हर पेड', 'डाक का डिब्बा']],
+        ['ै और ौ मात्रा', 'Matra ai and au', 'पै पौ कै कौ चै चौ', 'पैर कौर चौक पैदा गौर तैराक चौकोर', ['चौक पर रुको', 'तैराक का पैर']],
+        ['म और न', 'Ma and Na', 'मा मी ना नी मन नम', 'नाम मकान पानी नानी मेहमान नमक', ['नानी का मकान पुराना', 'मेरा नाम मीना']],
+        ['व, ल और स', 'Va, La and Sa', 'वा ला सा वी ली सी', 'सेवा लाल सवाल कमल सरस वकील साल', ['लाल कमल पानी पर', 'वकील का सवाल सरल']],
+        ['ं, य, कॉमा', 'Anusvara, Ya, comma', 'यं हं सं या यी ये ,,', 'हंस संसार गया यात्रा समय पसंद रंग', ['हंस पानी में तैर गया', 'समय पर काम करना, सही काम']],
+        ['Shift: स्वर', 'Shift: vowels', 'अ आ इ ई उ ऊ ए ऐ ओ औ', 'अब आम इमली ईद उस ऊपर एक ऐनक ओर और', ['आज आम और इमली लाओ।', 'एक ऊन का गोला ऊपर है।']],
+        ['Shift: भ घ ध झ', 'Shift: Bha Gha Dha Jha', 'भा घा धा झा भी घी धी', 'भारत घर धन झील भालू घास धूप झरना', ['भारत मेरा देश है।', 'धूप में घर से मत जा।']],
+        ['Shift: ख थ फ छ ठ', 'Shift: Kha Tha Pha Chha', 'खा था फा छा ठा', 'खेत थाली फल छत ठंड खुशी साथी सफल मछली पाठ', ['खेत में फल और सब्जी है।', 'ठंड में छत पर धूप अच्छी लगती है।']],
+        ['Shift: श ष ण ँ', 'Shift: Sha Ssa Nna', 'शा षा णा आँ हाँ', 'शहर भाषा गणित आँख शिक्षा विज्ञान श्रम चाँद', ['हमारी भाषा बहुत सुंदर है।', 'गणित और विज्ञान की शिक्षा लो।']],
+        ['वाक्य अभ्यास', 'Sentences', 'क्ष त्र ज्ञ श्र प्र', 'परिश्रम ज्ञान क्षमता पत्र प्रयास विद्यार्थी', ['परिश्रम ही सफलता की कुंजी है।', 'अच्छा विद्यार्थी समय का सम्मान करता है।', 'ज्ञान बाँटने से और बढता है।']],
+        ['अनुच्छेद', 'Paragraph', 'स्व स्थ न्य र्य ध्य', 'स्वतंत्रता स्वास्थ्य अनुशासन संविधान प्रतियोगिता', ['रोज थोडा अभ्यास करने से टाइपिंग की गति धीरे धीरे बढती है। पहले सही लिखो, फिर तेज लिखो।', 'स्वस्थ शरीर और अनुशासन से हर प्रतियोगिता में सफलता मिल सकती है।']]
+      ]
     };
+    for (const course of Object.values(COURSES)) {
+      course.push(['कमज़ोर अक्षर अभ्यास', 'Weak keys review', '', '', []]);
+    }
+    const PASS_ACCURACY = 95;
+
+    // Hindi InScript layout on a normal keyboard: physical key -> [plain, with Shift]
+    const INSCRIPT = {
+      q: ['ौ', 'औ'], w: ['ै', 'ऐ'], e: ['ा', 'आ'], r: ['ी', 'ई'], t: ['ू', 'ऊ'], y: ['ब', 'भ'], u: ['ह', 'ङ'], i: ['ग', 'घ'], o: ['द', 'ध'], p: ['ज', 'झ'], '[': ['ड', 'ढ'], ']': ['़', 'ञ'],
+      a: ['ो', 'ओ'], s: ['े', 'ए'], d: ['्', 'अ'], f: ['ि', 'इ'], g: ['ु', 'उ'], h: ['प', 'फ'], j: ['र', 'ऱ'], k: ['क', 'ख'], l: ['त', 'थ'], ';': ['च', 'छ'], "'": ['ट', 'ठ'],
+      x: ['ं', 'ँ'], c: ['म', 'ण'], v: ['न', 'ऩ'], b: ['व', 'ऴ'], n: ['ल', 'ळ'], m: ['स', 'श'], ',': [',', 'ष'], '.': ['.', '।'], '/': ['य', 'य़']
+    };
+    const CODE_KEYS = { BracketLeft: '[', BracketRight: ']', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/' };
+    for (const c of 'abcdefghijklmnopqrstuvwxyz') CODE_KEYS['Key' + c.toUpperCase()] = c;
+
+    const KEY_ROWS = ['1234567890', 'qwertyuiop[]', 'asdfghjkl;\'', 'zxcvbnm,./'];
+    const SHIFTED = { '!': '1', '?': '/', '"': "'", ':': ';' };
+    // Fingers 0-3: left little to index, 4-5: thumbs, 6-9: right index to little
+    const FINGER_KEYS = ['1qaz', '2wsx', '3edc', '45rtfgvb', ' ', '', '67yuhjnm', '8ik,', '9ol.', "0p;/'[]"];
+
+    const lessons = () => COURSES[state.course];
+    const lessonTitle = i => lessons()[i][LANG === 'en' ? 1 : 0];
+    const limit = () => state.mode === 'learn' ? state.minutes * 60 : state.duration;
+    const isTimed = () => state.mode !== 'practice';
+    const clock = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+    const pick = list => list[Math.floor(Math.random() * list.length)];
+
+    function weakChars() {
+      const counts = state.weak[state.course] || {};
+      return Object.keys(counts).sort((a, b) => counts[b] - counts[a]).slice(0, 6);
+    }
+
+    // drill text, word list and sentences of the current lesson
+    function lessonParts() {
+      const [, , drill, words, sentences] = lessons()[state.lesson];
+      if (state.lesson < lessons().length - 1) return [drill.split(' ').filter(Boolean), words.split(' ').filter(Boolean), sentences];
+      const weak = weakChars();
+      const all = lessons().flatMap(l => l[3].split(' ')).filter(Boolean);
+      const matching = all.filter(w => weak.some(c => w.includes(c)));
+      // With no mistakes recorded yet, review words from every lesson
+      const bank = matching.length ? matching : all;
+      return [bank, bank, lessons().flatMap(l => l[4])];
+    }
+
+    // Time decides the part: new keys, then words, then sentences
+    function lessonChunk() {
+      const parts = lessonParts();
+      let phase = Math.min(2, Math.floor((state.timeElapsed / limit()) * 3));
+      while (!parts[phase].length) phase--;
+      state.marks.push({ start: state.text.length, phase });
+      if (phase === 2) return parts[2][state.sentence++ % parts[2].length];
+      return Array.from({ length: 8 }, () => pick(parts[phase])).join(' ');
+    }
+
+    function newLessonText() {
+      state.text = '';
+      state.marks = [];
+      state.sentence = 0;
+      return lessonChunk();
+    }
 
     function buildKeyboard() {
       const board = document.getElementById('keyboard');
-      const addKey = (row, id, label, grow = 1) => {
+      board.textContent = '';
+      const addKey = (row, id, grow = 1, label) => {
         const key = document.createElement('div');
         key.className = 'key' + ('asdfjkl;'.includes(id) ? ' key-home' : '');
         key.dataset.key = id;
-        key.textContent = label;
         key.style.flexGrow = grow;
+        const hindi = state.course === 'hi' && INSCRIPT[id];
+        if (hindi) {
+          const small = document.createElement('small');
+          small.textContent = '◌\u00a0' === hindi[1] ? '' : hindi[1];
+          const main = document.createElement('b');
+          main.textContent = /[\u093c-\u094d\u0901-\u0903]/.test(hindi[0]) ? '◌' + hindi[0] : hindi[0];
+          key.append(small, main);
+        } else {
+          key.textContent = label || id.toUpperCase();
+        }
         row.appendChild(key);
       };
       KEY_ROWS.forEach((chars, i) => {
         const row = document.createElement('div');
         row.className = 'flex gap-1 sm:gap-1.5';
-        if (i === 3) addKey(row, 'shift-left', '⇧', 1.8);
-        for (const c of chars) addKey(row, c, c.toUpperCase());
-        if (i === 3) addKey(row, 'shift-right', '⇧', 1.8);
+        if (i === 3) addKey(row, 'shift-left', 1.8, '⇧');
+        for (const c of chars) addKey(row, c);
+        if (i === 3) addKey(row, 'shift-right', 1.8, '⇧');
         board.appendChild(row);
       });
       const last = document.createElement('div');
       last.className = 'flex justify-center';
-      addKey(last, ' ', 'Space');
+      addKey(last, ' ', 1, 'Space');
       last.firstChild.style.maxWidth = '55%';
       board.appendChild(last);
+    }
 
-      const select = document.getElementById('lesson-select');
-      LESSONS.forEach((lesson, i) => select.add(new Option(lesson.title, i)));
+    // Which key (and whether Shift) types this character
+    function keyFor(char) {
+      if (char === ' ') return { key: ' ', shift: false };
+      if (state.course === 'hi') {
+        for (const [key, pair] of Object.entries(INSCRIPT)) {
+          const at = pair.indexOf(char);
+          if (at >= 0) return { key, shift: at === 1 };
+        }
+      }
+      return { key: SHIFTED[char] || char.toLowerCase(), shift: char in SHIFTED || char !== char.toLowerCase() };
+    }
+
+    // Two hands drawn over the keyboard; the finger to use lights up
+    function drawHands(active = [], target = null) {
+      const svg = document.getElementById('hands');
+      const area = svg.getBoundingClientRect();
+      if (!area.width) return;
+      const spot = id => {
+        const r = document.querySelector(`.key[data-key="${CSS.escape(id)}"]`).getBoundingClientRect();
+        return { x: r.left - area.left + r.width / 2, y: r.top - area.top + r.height / 2, w: r.width, h: r.height, bottom: r.bottom - area.top };
+      };
+      const space = spot(' ');
+      const tips = ['a', 's', 'd', 'f'].map(spot)
+        .concat([{ x: space.x - space.w * 0.2, y: space.y }, { x: space.x + space.w * 0.2, y: space.y }])
+        .concat(['j', 'k', 'l', ';'].map(spot));
+      if (target) active.slice(0, 1).forEach(f => { tips[f] = spot(target); });
+      const size = Math.min(spot('f').w * 0.72, spot('f').h * 0.8);
+      const line = (a, b, width, color, dx = 0, dy = 0) =>
+        `<path d="M${a.x + dx} ${a.y + dy} L${b.x + dx} ${b.y + dy}" stroke="${color}" stroke-width="${width}" stroke-linecap="round" fill="none"/>`;
+      let html = '<defs><radialGradient id="skin" cx="40%" cy="35%"><stop offset="0" stop-color="#ffe0c2"/><stop offset="1" stop-color="#c98d66"/></radialGradient></defs>';
+      for (const [from, to] of [[0, 5], [5, 10]]) {
+        const hand = tips.slice(from, to);
+        const home = (from ? ['j', 'k', 'l', ';'] : ['a', 's', 'd', 'f']).map(spot);
+        const palm = { x: home.reduce((sum, p) => sum + p.x, 0) / 4 + (from ? -size / 3 : size / 3), y: space.bottom + size * 1.7 };
+        const palmW = Math.abs(home[3].x - home[0].x) / 2 + size * 0.3;
+        const fingers = hand.map((tip, i) => {
+          const thumb = from + i === 4 || from + i === 5;
+          const base = thumb
+            ? { x: palm.x + (from ? -palmW * 0.7 : palmW * 0.7), y: palm.y }
+            : { x: palm.x + (home[from ? i - 1 : i].x - palm.x) * 0.75, y: palm.y - size * 0.5 };
+          return { tip, base, on: active.includes(from + i) };
+        });
+        const paint = (f, isOn) => line(f.base, f.tip, size, '#000', 3, 4).replace('stroke=', 'opacity=".25" stroke=') +
+          line(f.base, f.tip, size, isOn ? '#22c55e' : '#b9805b') + line(f.base, f.tip, size * 0.78, isOn ? '#4ade80' : '#e2ab83') +
+          line(f.base, f.tip, size * 0.25, isOn ? '#bbf7d0' : '#f7cfae', -size * 0.14, 0) +
+          `<ellipse cx="${f.tip.x}" cy="${f.tip.y - size * 0.08}" rx="${size * 0.2}" ry="${size * 0.27}" fill="#fde8e0" opacity=".9"/>`;
+        html += `<g opacity=".5"><ellipse cx="${palm.x + 4}" cy="${palm.y + 6}" rx="${palmW}" ry="${size * 1.25}" fill="#000" opacity=".3"/>` +
+          fingers.filter(f => !f.on).map(f => paint(f, false)).join('') +
+          `<ellipse cx="${palm.x}" cy="${palm.y}" rx="${palmW}" ry="${size * 1.25}" fill="url(#skin)"/></g>` +
+          `<g opacity=".85">${fingers.filter(f => f.on).map(f => paint(f, true)).join('')}</g>`;
+      }
+      svg.innerHTML = html;
     }
 
     function updateKeyboard() {
       if (state.mode !== 'learn') return;
       document.querySelectorAll('.key-next').forEach(k => k.classList.remove('key-next'));
+      const message = document.getElementById('type-warning');
+      const wrong = state.typed !== state.text.slice(0, state.typed.length);
+      message.textContent = wrong ? t('ग़लती — Backspace दबाकर ठीक करें', 'Mistake: press Backspace to fix it') : '';
+
+      const mark = state.marks.filter(m => m.start <= state.charIndex).pop();
+      const names = [t('नए अक्षर', 'New keys'), t('शब्द', 'Words'), t('वाक्य', 'Sentences')];
+      if (mark) document.getElementById('lesson-tip').textContent = `${t('भाग', 'Part')} ${mark.phase + 1}/3: ${names[mark.phase]}`;
+
       const next = state.text[state.charIndex];
-      const hint = document.getElementById('finger-hint');
-      if (next === undefined) { hint.textContent = ''; return; }
-
-      const shift = next in SHIFTED || next !== next.toLowerCase();
-      const base = SHIFTED[next] || next.toLowerCase();
-      const mark = id => document.querySelector(`.key[data-key="${CSS.escape(id)}"]`)?.classList.add('key-next');
-      mark(base);
-
-      const finger = Object.keys(FINGERS).find(f => FINGERS[f].includes(base));
-      let message = next === ' ' ? 'Space — अंगूठे से दबाएँ' : `"${next}" — ${finger}`;
-      if (shift && finger) {
-        const leftHand = finger.startsWith('बाएँ');
-        mark(leftHand ? 'shift-right' : 'shift-left');
-        message += ` + ${leftHand ? 'दायाँ' : 'बायाँ'} Shift`;
+      if (next === undefined) return drawHands();
+      const { key, shift } = keyFor(next);
+      const find = id => document.querySelector(`.key[data-key="${CSS.escape(id)}"]`);
+      if (!find(key)) return drawHands();
+      find(key).classList.add('key-next');
+      const finger = FINGER_KEYS.findIndex(keys => keys.includes(key));
+      const active = key === ' ' ? [4, 5] : [finger];
+      if (shift) {
+        const left = finger < 4;
+        find(left ? 'shift-right' : 'shift-left').classList.add('key-next');
+        active.push(left ? 9 : 0);
       }
-      // Tell the learner to fix a mistake before going on
-      if (state.typed !== state.text.slice(0, state.typed.length)) message = 'ग़लती हुई है — Backspace दबाकर ठीक करें';
-      hint.textContent = message;
+      drawHands(active, key);
     }
 
     function showLessonPanels(show) {
-      const on = show && state.mode === 'learn';
-      document.getElementById('keyboard-card').classList.toggle('hidden', !on);
-      document.getElementById('lesson-info').classList.toggle('hidden', state.mode !== 'learn');
-      // Hide the stats while learning so the keyboard fits on screen
-      document.getElementById('live-stats').classList.toggle('hidden', state.mode === 'learn');
-      if (state.mode !== 'learn') return;
-      const lesson = LESSONS[state.lesson];
-      document.getElementById('lesson-title').textContent = `पाठ ${state.lesson + 1}/${LESSONS.length}: ${lesson.title}`;
-      document.getElementById('lesson-tip').textContent = lesson.tip;
+      const learning = state.mode === 'learn';
+      document.body.classList.toggle('learning', learning);
+      document.getElementById('keyboard-card').classList.toggle('hidden', !(show && learning));
+      document.getElementById('lesson-info').classList.toggle('hidden', !learning);
+      if (!learning) return;
+      document.getElementById('lesson-title').textContent = `${t('पाठ', 'Lesson')} ${state.lesson + 1}/${lessons().length}: ${lessonTitle(state.lesson)}`;
+    }
+
+    function progress() {
+      return state.progress[state.course] || (state.progress[state.course] = { lesson: 0, passed: [] });
     }
 
     function refreshLessonList() {
       const select = document.getElementById('lesson-select');
-      [...select.options].forEach((option, i) => {
-        option.textContent = `${state.passed.includes(i) ? '✅ ' : ''}${i + 1}. ${LESSONS[i].title}`;
-      });
+      select.textContent = '';
+      lessons().forEach((l, i) => select.add(new Option(`${progress().passed.includes(i) ? '✅ ' : ''}${i + 1}. ${lessonTitle(i)}`, i)));
       select.value = state.lesson;
+      document.getElementById('course-select').value = state.course;
+      document.querySelectorAll('.minute-btn').forEach(btn => {
+        btn.classList.toggle('minute-on', +btn.dataset.minutes === state.minutes);
+      });
     }
 
     function setLesson(index) {
       state.lesson = index;
-      store('keypulse_lesson', String(index));
+      progress().lesson = index;
+      store('keypulse_progress', JSON.stringify(state.progress));
       refreshLessonList();
       resetTest(true);
     }
 
-    function loadLessons() {
+    function setCourse(course) {
+      state.course = course;
+      store('keypulse_course', course);
+      buildKeyboard();
+      setLesson(COURSES[course][progress().lesson] ? progress().lesson : 0);
+    }
+
+    function setMinutes(minutes) {
+      state.minutes = minutes;
+      store('keypulse_minutes', String(minutes));
+      refreshLessonList();
+      resetTest(true);
+    }
+
+    function loadJson(key) {
       try {
-        const saved = JSON.parse(load('keypulse_passed') || '[]');
-        state.passed = Array.isArray(saved) ? saved : [];
+        const value = JSON.parse(load(key));
+        return value && typeof value === 'object' ? value : {};
       } catch (err) {
-        state.passed = [];
+        return {};
       }
-      const last = parseInt(load('keypulse_lesson'), 10);
-      state.lesson = LESSONS[last] ? last : 0;
+    }
+
+    function loadLessons() {
+      state.progress = loadJson('keypulse_progress');
+      state.weak = loadJson('keypulse_weak');
+      state.course = load('keypulse_course') === 'hi' ? 'hi' : 'en';
+      state.minutes = [2, 3, 5].includes(+load('keypulse_minutes')) ? +load('keypulse_minutes') : 2;
+      state.lesson = lessons()[progress().lesson] ? progress().lesson : 0;
       buildKeyboard();
       refreshLessonList();
     }
 
-    function showLessonResult(accuracy) {
+    function showLessonResult(accuracy, wpm) {
       const box = document.getElementById('lesson-result');
       const button = document.getElementById('btn-results-next');
       box.classList.toggle('hidden', state.mode !== 'learn');
-      button.textContent = 'New Test';
+      button.textContent = t('नया Test', 'New Test');
       if (state.mode !== 'learn') return;
 
-      const passed = accuracy >= PASS_ACCURACY;
-      if (passed && !state.passed.includes(state.lesson)) {
-        state.passed.push(state.lesson);
-        store('keypulse_passed', JSON.stringify(state.passed));
+      store('keypulse_weak', JSON.stringify(state.weak));
+      // Later lessons also ask for some speed
+      const minWpm = state.lesson < 12 ? 5 : state.lesson < 20 ? 8 : 12;
+      const passed = accuracy >= PASS_ACCURACY && wpm >= minWpm;
+      state.lessonPassed = passed;
+      if (passed && !progress().passed.includes(state.lesson)) {
+        progress().passed.push(state.lesson);
+        store('keypulse_progress', JSON.stringify(state.progress));
         refreshLessonList();
       }
-      const isLast = state.lesson === LESSONS.length - 1;
+      const isLast = state.lesson === lessons().length - 1;
+      const need = `${PASS_ACCURACY}% accuracy + ${minWpm} WPM`;
       box.textContent = !passed
-        ? `Accuracy ${PASS_ACCURACY}% से कम है। धीरे टाइप करके इस पाठ को दोबारा करें।`
-        : isLast ? '🎉 बधाई! आख़िरी पाठ भी पास हो गया। अब Timed Test आज़माएँ।' : '✅ शाबाश! पाठ पास हो गया।';
-      button.textContent = !passed ? 'दोबारा करें' : isLast ? 'Timed Test' : 'अगला पाठ';
+        ? t(`पास होने के लिए ${need} चाहिए। धीरे और ध्यान से दोबारा करें।`, `You need ${need} to pass. Try again slowly and carefully.`)
+        : isLast ? t('🎉 बधाई! पूरा course पास हो गया।', '🎉 Congratulations! You finished the course.')
+        : t('✅ शाबाश! पाठ पास हो गया।', '✅ Well done! Lesson passed.');
+      button.textContent = !passed ? t('दोबारा करें', 'Try again') : isLast ? t('Timed Test', 'Timed Test') : t('अगला पाठ', 'Next lesson');
     }
 
     // Main button on the results card
     function nextText() {
       if (state.mode !== 'learn') return resetTest(true);
-      const passed = document.getElementById('btn-results-next').textContent !== 'दोबारा करें';
-      if (!passed) return resetTest(false);
-      if (state.lesson === LESSONS.length - 1) return setMode('test');
+      if (!state.lessonPassed) return resetTest(true);
+      if (state.lesson === lessons().length - 1) return setMode('test');
       setLesson(state.lesson + 1);
     }
 
@@ -1083,34 +1384,157 @@
     // THEME, SOUND & HISTORY
     // =========================================================================
     function store(key, value) {
-      try { localStorage.setItem(key, value); } catch (err) {}
+      try { localStorage.setItem(userKey(key), value); } catch (err) {}
     }
 
     function load(key) {
+      try { return localStorage.getItem(userKey(key)); } catch (err) { return null; }
+    }
+
+    const PERSONAL_KEYS = ['keypulse_best_wpm', 'keypulse_history', 'keypulse_passed', 'keypulse_lesson',
+      'keypulse_progress', 'keypulse_weak', 'keypulse_course', 'keypulse_minutes'];
+
+    function readRaw(key) {
       try { return localStorage.getItem(key); } catch (err) { return null; }
+    }
+
+    function userKey(key) {
+      const phone = readRaw('keypulse_user');
+      return phone && PERSONAL_KEYS.includes(key) ? `${key}@${phone}` : key;
+    }
+
+    function getProfiles() {
+      try { return JSON.parse(readRaw('keypulse_profiles')) || {}; } catch (err) { return {}; }
+    }
+
+    let pending = null;   // login waiting for its code
+
+    function showStep(id) {
+      for (const step of ['login-phone', 'login-code', 'login-done']) {
+        document.getElementById(step).classList.toggle('hidden', step !== id);
+      }
+      document.getElementById('login-error').textContent = '';
+    }
+
+    function loginError(message) {
+      document.getElementById('login-error').textContent = message;
+    }
+
+    function openProfile() {
+      closeMenu(false);
+      // Do not let a running test continue behind the box
+      if (state.isRunning) resetTest(false);
+      document.getElementById('profile-modal').classList.remove('hidden');
+      const phone = readRaw('keypulse_user');
+      if (!phone) {
+        document.getElementById('login-phone').reset();
+        showStep('login-phone');
+        document.getElementById('in-name').focus();
+        return;
+      }
+      showStep('login-done');
+      const name = getProfiles()[phone] || 'User';
+      document.getElementById('profile-info').textContent = `${name} • ******${phone.slice(-4)}`;
+      const done = Object.values(state.progress).reduce((sum, c) => sum + c.passed.length, 0);
+      document.getElementById('profile-stats').textContent =
+        `${t('पास किए पाठ', 'Lessons passed')}: ${done}/${COURSES.en.length + COURSES.hi.length} • Best WPM: ${state.bestWpm || 0}`;
+    }
+
+    function closeProfile() {
+      document.getElementById('profile-modal').classList.add('hidden');
+      pending = null;
+      focusInput();
+    }
+
+    function makeCode(e) {
+      e.preventDefault();
+      const name = document.getElementById('in-name').value.trim();
+      const phone = document.getElementById('in-phone').value.trim();
+      if (!/^[6-9]\d{9}$/.test(phone)) return loginError(t('10 अंकों का सही मोबाइल नंबर डालें।', 'Enter a valid 10-digit mobile number.'));
+      if (!name && !getProfiles()[phone]) return loginError(t('अपना नाम डालें।', 'Enter your name.'));
+
+      const code = 100000 + Math.floor(Math.random() * 900000);
+      pending = { name, phone, link: `typingsikho://login/${code}` };
+      showStep('login-code');
+      document.getElementById('login-link').textContent = pending.link;
+      document.getElementById('btn-copy').textContent = t('📋 Copy करें', '📋 Copy');
+      document.getElementById('in-link').value = '';
+    }
+
+    function copyLink() {
+      const button = document.getElementById('btn-copy');
+      const failed = () => loginError(t('Copy नहीं हुआ। link को दबाकर रखें और खुद copy करें।', 'Could not copy. Press and hold the link to copy it.'));
+      if (!navigator.clipboard) return failed();
+      navigator.clipboard.writeText(pending.link).then(() => { button.textContent = t('✅ Copy हो गया', '✅ Copied'); }, failed);
+    }
+
+    function checkCode(e) {
+      e.preventDefault();
+      if (!pending || document.getElementById('in-link').value.trim() !== pending.link) {
+        return loginError(t('link मेल नहीं खाता। ऊपर वाला link paste करें।', 'The link does not match. Paste the link shown above.'));
+      }
+      try {
+        const profiles = getProfiles();
+        // The very first profile keeps the progress made before logging in
+        if (!Object.keys(profiles).length) {
+          for (const key of PERSONAL_KEYS) {
+            const value = localStorage.getItem(key);
+            if (value !== null) {
+              localStorage.setItem(`${key}@${pending.phone}`, value);
+              localStorage.removeItem(key);
+            }
+          }
+        }
+        if (pending.name) profiles[pending.phone] = pending.name;
+        localStorage.setItem('keypulse_profiles', JSON.stringify(profiles));
+        localStorage.setItem('keypulse_user', pending.phone);
+      } catch (err) {
+        return loginError(t('यह browser data save नहीं करने दे रहा है।', 'This browser is not allowing data to be saved.'));
+      }
+      location.reload();
+    }
+
+    function logout() {
+      try { localStorage.removeItem('keypulse_user'); } catch (err) {}
+      location.reload();
+    }
+
+    function deleteProfile() {
+      if (!confirm(t('यह प्रोफ़ाइल और इसकी पूरी प्रगति हट जाएगी। हटाएँ?', 'This profile and all its progress will be removed. Remove it?'))) return;
+      try {
+        const phone = localStorage.getItem('keypulse_user');
+        const profiles = getProfiles();
+        delete profiles[phone];
+        PERSONAL_KEYS.forEach(key => localStorage.removeItem(`${key}@${phone}`));
+        localStorage.setItem('keypulse_profiles', JSON.stringify(profiles));
+      } catch (err) {}
+      logout();
+    }
+
+    function showProfileButton() {
+      const name = getProfiles()[readRaw('keypulse_user')];
+      if (name) document.getElementById('btn-profile').textContent = `👤 ${name}`;
     }
 
     function setTheme(dark) {
       document.documentElement.classList.toggle('dark', dark);
-      document.getElementById('btn-theme').textContent = dark ? '☀️ Light' : '🌙 Dark';
+      document.getElementById('btn-theme').textContent = dark ? t('☀️ लाइट मोड', '☀️ Light mode') : t('🌙 डार्क मोड', '🌙 Dark mode');
     }
 
     function toggleTheme() {
       const dark = !document.documentElement.classList.contains('dark');
       setTheme(dark);
       store('keypulse_theme', dark ? 'dark' : 'light');
-      focusInput();
     }
 
     function setSound(on) {
       state.sound = on;
-      document.getElementById('btn-sound').textContent = on ? '🔊 Sound' : '🔇 Sound';
+      document.getElementById('btn-sound').textContent = on ? t('🔊 आवाज़ चालू', '🔊 Sound on') : t('🔇 आवाज़ बंद', '🔇 Sound off');
     }
 
     function toggleSound() {
       setSound(!state.sound);
       store('keypulse_sound', state.sound ? '1' : '0');
-      focusInput();
     }
 
     let audio = null;
@@ -1138,32 +1562,112 @@
       }
     }
 
+    function describeResult(info) {
+      if (info.mode === 'learn') {
+        const lesson = info.course && COURSES[info.course][info.lesson];
+        const name = lesson ? lesson[LANG === 'en' ? 1 : 0] : t('पुराना पाठ', 'old lesson');
+        return `${t('पाठ', 'Lesson')} ${info.lesson + 1}: ${name}`;
+      }
+      if (info.mode === 'test') return `${info.duration}s ${t('Timed Test', 'Timed Test')}`;
+      const names = { words: t('कठिन शब्द', 'Hard Words'), quotes: t('वाक्य', 'Quotes'), code: 'Code', hindi: 'हिन्दी' };
+      return `${t('अभ्यास', 'Practice')} • ${names[info.category]} (${info.secs}s)`;
+    }
+
     function renderHistory(list = getHistory()) {
       const ul = document.getElementById('history-list');
       ul.textContent = '';
-      for (const r of list) {
+      list.forEach((r, i) => {
         const li = document.createElement('li');
-        li.className = 'py-2 flex flex-wrap justify-between gap-2';
-        const what = document.createElement('span');
-        what.textContent = `${r.date} • ${r.label}`;
-        const score = document.createElement('span');
-        score.textContent = `${r.wpm} WPM • ${r.acc}%`;
-        li.append(what, score);
+        li.className = 'py-2 flex items-center justify-between gap-2';
+        const text = document.createElement('div');
+        const what = document.createElement('div');
+        what.textContent = r.info ? describeResult(r.info) : r.label;
+        const score = document.createElement('div');
+        score.className = 'text-xs text-gray-500';
+        const date = r.time ? new Date(r.time).toLocaleDateString(t('hi-IN', 'en-IN'), { day: 'numeric', month: 'short' }) : r.date;
+        score.textContent = `${date} • ${r.wpm} WPM • ${r.acc}%`;
+        text.append(what, score);
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'px-2 py-1 text-accentRed';
+        del.textContent = '🗑';
+        del.setAttribute('aria-label', t('यह result हटाएँ', 'Delete this result'));
+        del.onclick = () => deleteResult(i);
+        li.append(text, del);
         ul.appendChild(li);
-      }
-      document.getElementById('history-card').classList.toggle('hidden', !list.length);
+      });
+      document.getElementById('history-empty').classList.toggle('hidden', list.length > 0);
     }
 
-    function addHistory(wpm, acc, label) {
-      const date = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-      const list = [{ date, wpm, acc, label }, ...getHistory()].slice(0, 10);
+    function addHistory(wpm, acc, info) {
+      const time = Date.now();
+      const list = [{ time, wpm, acc, info }, ...getHistory()].slice(0, 20);
       store('keypulse_history', JSON.stringify(list));
       renderHistory(list);
     }
 
-    function clearHistory() {
-      store('keypulse_history', '[]');
-      renderHistory([]);
+    function deleteResult(index) {
+      const list = getHistory();
+      list.splice(index, 1);
+      store('keypulse_history', JSON.stringify(list));
+      renderHistory(list);
+    }
+
+    function openMenu() {
+      // Do not let a running test continue behind the menu
+      if (state.isRunning) resetTest(false);
+      el.hiddenInput.blur();
+      document.getElementById('side-menu').classList.remove('hidden');
+    }
+
+    function closeMenu(refocus = true) {
+      document.getElementById('side-menu').classList.add('hidden');
+      if (refocus && !state.isFinished) focusInput();
+    }
+
+    function setLanguage(value) {
+      try { localStorage.setItem('keypulse_lang', value); } catch (err) {}
+      location.reload();
+    }
+
+    // Fixed text on the page, as [Hindi, English]
+    const PAGE_TEXT = [
+      ['टाइपिंग अभ्यास और स्पीड टेस्ट', 'Typing Practice & Speed Test'], ['हिन्दी (InScript)', 'Hindi (InScript)'], ['🎓 सीखें', '🎓 Learn'], ['टाइम टेस्ट', 'Timed Test'], ['अभ्यास', 'Practice Mode'],
+      ['पाठ:', 'Lesson:'], ['समय:', 'Duration:'], ['प्रकार:', 'Category:'], ['कठिन शब्द', 'Common Words'], ['वाक्य', 'Quotes'], ['Code', 'Code Snippets'],
+      ['Accuracy (सही %)', 'Accuracy'], ['बचा समय', 'Time Left'], ['ग़लतियाँ', 'Errors'], ['टाइप करने के लिए यहाँ click करें', 'Click here or press any key to focus'],
+      ['से दोबारा शुरू', 'to restart'], ['टाइप करना शुरू करें', 'Start typing to begin'], ['दोबारा', 'Restart'], ['नया Text', 'New Text'],
+      ['अभ्यास पूरा हुआ', 'Session Complete'], ['नया Best WPM!', 'New Best WPM!'], ['यही text दोबारा', 'Retry Same Text'], ['रफ़्तार', 'Speed'],
+      ['अक्षर', 'Characters'], ['सही / ग़लत', 'correct / errors'],
+      ['ध्यान से टाइपिंग अभ्यास के लिए।', 'Built for distraction-free typing practice. Press'], ['दबाकर कभी भी दोबारा शुरू करें।', 'anytime to reset.'],
+      ['मेनू', 'Menu'], ['🌐 भाषा', '🌐 Language'], ['पिछले results', 'Recent results'], ['अभी कोई result नहीं है।', 'No results yet.'],
+      ['प्रोफ़ाइल', 'Profile'], ['बंद करें', 'Close'], ['आपका नाम', 'Your name'], ['10 अंकों का मोबाइल नंबर', '10-digit mobile number'],
+      ['कोड बनाएँ', 'Create code'], ['आपका login link:', 'Your login link:'], ['📋 Copy करें', '📋 Copy'], ['link यहाँ paste करें', 'Paste the link here'],
+      ['Login करें', 'Log in'], ['प्रोफ़ाइल हटाएँ', 'Remove profile'],
+      ['नंबर और प्रगति सिर्फ़ इसी browser में रहते हैं, कहीं भेजे नहीं जाते। यह नंबर की जाँच (OTP) या सुरक्षा नहीं है।', 'Your number and progress stay only in this browser and are not sent anywhere. This is not number verification (OTP) or security.']
+    ];
+
+    function applyLanguage() {
+      const map = new Map();
+      for (const [hi, en] of PAGE_TEXT) { map.set(hi, t(hi, en)); map.set(en, t(hi, en)); }
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (node.parentElement.tagName === 'SCRIPT') continue;
+        const key = node.textContent.trim().replace(/\s+/g, ' ');
+        if (map.has(key)) node.textContent = map.get(key);
+      }
+      for (const attr of ['placeholder', 'aria-label']) {
+        document.querySelectorAll(`[${attr}]`).forEach(node => {
+          const value = node.getAttribute(attr);
+          if (map.has(value)) node.setAttribute(attr, map.get(value));
+        });
+      }
+      document.documentElement.lang = LANG;
+      document.getElementById('lang-select').value = LANG;
+      // English mode shows English only
+      if (LANG === 'en') {
+        document.querySelector('[data-category="hindi"]').style.display = 'none';
+        document.querySelector('#lang-select option[value="hi"]').textContent = 'Hindi';
+      }
     }
 
     // =========================================================================
@@ -1200,6 +1704,8 @@
 
     // Initialize on load
     window.addEventListener('load', () => {
+      applyLanguage();
+      showProfileButton();
       setTheme(load('keypulse_theme') !== 'light');
       setSound(load('keypulse_sound') === '1');
       renderHistory();
